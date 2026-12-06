@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://drive.google.com https://drive.usercontent.google.com https://*.googleusercontent.com; media-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com data: blob:; frame-src 'self' blob: https://*.google.com https://*.googleusercontent.com https://drive.usercontent.google.com; worker-src blob:; manifest-src 'self' data: blob:; base-uri 'none'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://drive.google.com https://drive.usercontent.google.com https://*.googleusercontent.com; media-src 'self' data: blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com data: blob:; frame-src 'self' blob: https://*.google.com https://*.googleusercontent.com https://drive.usercontent.google.com; worker-src blob:; manifest-src 'self' data: blob:; base-uri 'none'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
@@ -2592,6 +2592,73 @@ body.student-mode .hw-subtabs{ display:none !important }
 .wr-pblock{ display:flex; justify-content:space-between; align-items:center; gap:10px 14px; flex-wrap:wrap; margin-top:12px; padding:10px 12px; border:1px solid #bfdbfe; background:#f5faff; border-radius:12px }
 .wr-pblock strong{ color:#0f172a }
 </style>
+
+<style id="patch-hors-edt-sondage">
+/* ── Devoirs : hors emploi du temps ── */
+.homework-entry-title h4 .subject-name.is-off{ color:#dc2626 }
+.hw-off-note{ margin-top:6px; font-size:12.5px; font-weight:600; color:#b91c1c }
+.hwf-off{ display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 12px; border:1px dashed #fca5a5; border-radius:10px; background:#fff5f5; color:#b91c1c; font-weight:600; font-size:13.5px; white-space:nowrap; cursor:pointer; user-select:none; margin:0 }
+.hwf-off.is-on{ border-style:solid; background:#fee2e2; border-color:#f87171 }
+.hwf-off input{ width:16px; height:16px; margin:0; accent-color:#dc2626 }
+.hwf-target.hwf-target-ms{ grid-template-columns:repeat(3,minmax(0,1fr)) }
+.hw-ms{ position:relative }
+.hw-ms-btn{ width:100%; height:40px; display:flex; align-items:center; gap:8px; padding:0 12px; border:1px solid #d5dde8; border-radius:10px; background:#fff; font:inherit; font-size:14px; cursor:pointer; color:#0f172a; text-align:left }
+.hw-ms-btn:hover{ border-color:#9fc3e6 }
+.hw-ms.open .hw-ms-btn{ border-color:#0080d0; box-shadow:0 0 0 3px rgba(0,128,208,.16) }
+.hw-ms-txt{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#64748b }
+.hw-ms-txt.has{ color:#0f172a; font-weight:600 }
+.hw-ms-btn em{ font-style:normal; font-size:12px; font-weight:700; background:#0080d0; color:#fff; border-radius:999px; padding:1px 8px }
+.hw-ms-panel{ position:absolute; z-index:60; left:0; right:0; top:calc(100% + 4px); min-width:230px; background:#fff; border:1px solid #cbd5e1; border-radius:12px; box-shadow:0 16px 34px rgba(15,23,42,.18); padding:8px }
+.hw-ms-panel[hidden]{ display:none }
+.hw-ms-q{ width:100%; height:34px; box-sizing:border-box; margin-bottom:6px; padding:0 10px; border:1px solid #d5dde8; border-radius:8px; font:inherit; font-size:13.5px }
+.hw-ms-list{ max-height:240px; overflow:auto }
+.hw-ms-grp{ font-size:11.5px; font-weight:700; color:#0471b5; text-transform:uppercase; letter-spacing:.03em; padding:8px 6px 3px }
+.hw-ms-opt{ display:flex; align-items:center; gap:9px; padding:6px; border-radius:8px; cursor:pointer; font-size:14px; margin:0; font-weight:500; color:#0f172a }
+.hw-ms-opt:hover{ background:#eef9ff }
+.hw-ms-opt input{ width:16px; height:16px; margin:0; accent-color:#0080d0; flex:none }
+.hw-ms-empty{ padding:10px 6px; color:#94a3b8; font-size:13px }
+.hw-ms-clear{ margin-top:6px; width:100%; border:0; background:#f1f5f9; color:#334155; border-radius:8px; padding:7px; font-size:13px; font-weight:600; cursor:pointer }
+@media (max-width:760px){ .hwf-target.hwf-target-ms{ grid-template-columns:minmax(0,1fr) } }
+/* ── Posts : sondage ── */
+.pm-poll-btn.on{ background:#dbeafe !important; border-color:#60a5fa !important; color:#1d4ed8 }
+.pm-poll{ margin-top:12px; padding:14px; border:1px solid #bfdbfe; border-radius:12px; background:#f5faff }
+.pm-poll-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; color:#0471b5 }
+.pm-poll-x{ border:0; background:none; color:#b91c1c; font-weight:600; cursor:pointer; font-size:13px }
+.pm-poll-lab{ display:block; font-size:12.5px; font-weight:700; color:#334155; margin:10px 0 4px }
+.pm-poll input[type=text]{ width:100%; box-sizing:border-box; height:38px; padding:0 12px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; font:inherit; font-size:14px }
+.pm-poll input[type=text]:disabled{ background:#f1f5f9; color:#64748b }
+.pm-poll-opts{ display:flex; flex-direction:column; gap:8px }
+.pm-poll-opt{ display:flex; gap:6px; align-items:center }
+.pm-poll-del{ flex:none; width:32px; height:32px; border:0; border-radius:8px; background:#fee2e2; color:#b91c1c; font-size:18px; cursor:pointer; line-height:1 }
+.pm-poll-add{ margin-top:8px; border:1px dashed #60a5fa; background:#fff; color:#1d4ed8; border-radius:10px; padding:7px 12px; font-weight:600; cursor:pointer; font-size:13.5px }
+.pm-poll-set{ display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; margin-top:12px }
+.pm-poll-chk,.pm-poll-dur{ display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:#334155; margin:0 }
+.pm-poll-dur select{ height:34px; border:1px solid #cbd5e1; border-radius:8px; padding:0 8px; background:#fff; font:inherit; font-size:13.5px }
+.poll{ margin-top:10px }
+.poll-q{ font-weight:700; font-size:16px; margin-bottom:8px }
+.poll-opt{ position:relative; display:flex; align-items:center; gap:10px; width:100%; box-sizing:border-box; margin:0 0 7px; padding:10px 12px; border:1.5px solid rgba(15,23,42,.18); border-radius:10px; background:rgba(255,255,255,.62); color:#0f172a; font:inherit; font-size:14.5px; text-align:left; overflow:hidden }
+button.poll-opt{ cursor:pointer }
+button.poll-opt:hover{ background:rgba(255,255,255,.92); border-color:#0080d0 }
+button.poll-opt.sel{ background:#dbeafe; border-color:#0080d0 }
+.poll-box{ flex:none; width:18px; height:18px; border:2px solid #64748b; border-radius:50%; background:#fff; box-sizing:border-box }
+.poll-box.sq{ border-radius:5px }
+.poll-opt.sel .poll-box{ border-color:#0080d0; background:radial-gradient(#0080d0 45%,#fff 50%) }
+.poll-opt.sel .poll-box.sq{ background:#0080d0 }
+.poll-lab{ position:relative; z-index:1; flex:1; min-width:0; overflow-wrap:anywhere }
+.poll-res .poll-bar{ position:absolute; left:0; top:0; bottom:0; background:rgba(0,128,208,.26); transition:width .35s }
+.poll-res.mine{ border-color:#0080d0; font-weight:700 }
+.poll-res.mine .poll-bar{ background:rgba(0,128,208,.4) }
+.poll-pct{ position:relative; z-index:1; font-weight:700; font-size:13.5px }
+.poll-chk{ color:#0369a1 }
+.poll-foot{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; font-size:12.5px; opacity:.92; margin-top:4px }
+.poll-vote{ border:0; background:#0080d0; color:#fff; font-weight:700; border-radius:999px; padding:7px 18px; cursor:pointer; font-size:13.5px }
+.poll-vote:disabled{ background:#94a3b8; cursor:not-allowed }
+.poll-tool{ margin-left:auto; border:0; background:rgba(255,255,255,.7); color:#0f172a; border-radius:8px; padding:5px 10px; font-weight:600; font-size:12.5px; cursor:pointer }
+.poll-tool:hover{ background:#fff }
+.poll-who{ margin-top:8px; font-size:13px; background:rgba(255,255,255,.55); border-radius:10px; padding:8px 10px }
+.poll-who summary{ cursor:pointer; font-weight:700 }
+.poll-who-row{ margin-top:6px; line-height:1.4 }
+</style>
 </head>
 <body class="auth-pending">
 <header>
@@ -2868,8 +2935,10 @@ body.student-mode .hw-subtabs{ display:none !important }
       <input type="color" value="#fef08a" data-pm-col="hiliteColor" title="Surlignage" aria-label="Surlignage">
       <button type="button" data-pm-img="1" title="Insérer une image" aria-label="Insérer une image"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></button>
       <input type="file" id="pmImgInput" accept="image/*" multiple hidden>
+      <button type="button" data-pm-poll="1" class="pm-poll-btn" title="Créer un sondage" aria-label="Créer un sondage"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Sondage</button>
      </div>
      <div id="pmEditor" contenteditable="true" data-placeholder="Écris ton message ici…"></div>
+     <div id="pmPoll" class="pm-poll" hidden></div>
      <div class="pm-hint">Images : bouton ci-dessus, ou colle / glisse une image dans le texte. Double-clic sur une image pour changer sa taille.</div>
     </div>
     <div class="pm-sec"><div class="pm-lab">Visible par</div><div id="pmPick"></div></div>
@@ -5784,7 +5853,7 @@ function buildCSVText(){
    }
   }
  }
- (DATA.posts||[]).forEach(p=>rows.push(["post",p.id,escapeCsv(p.html||""),p.color||"",escapeCsv(JSON.stringify({all:!!p.all,ids:p.ids||[]})),p.createdAt||"",escapeCsv(p.author||""),p.updatedAt||""].join(";")));
+ (DATA.posts||[]).forEach(p=>rows.push(["post",p.id,escapeCsv(p.html||""),p.color||"",escapeCsv(JSON.stringify({all:!!p.all,ids:p.ids||[]})),p.createdAt||"",escapeCsv(p.author||""),p.updatedAt||"",p.pid?String(p.pid):"",p.poll?escapeCsv(JSON.stringify(p.poll)):""].join(";")));
  {const _hw=new Set((DATA.homework||[]).map(h=>h.id)), _d=DATA.hwDone||{};
   Object.keys(_d).sort().forEach(k=>Object.keys(_d[k]||{}).sort().forEach(id=>{ if(_d[k][id] && _hw.has(id)) rows.push(["hwDone",escapeCsv(k),escapeCsv(id)].join(";")); }));}
  (DATA.messages||[]).forEach(m=>rows.push(["msg",m.id,m.sid,m.dir,escapeCsv(m.text||""),m.at||"",m.read?1:0,m.bid||"",escapeCsv(m.bl||""),escapeCsv(m.bs||""),m.priv?1:""].join(";")));
@@ -5906,7 +5975,7 @@ function importCSV(text){
   else if(type==="group"){ let mi=[]; try{mi=JSON.parse(unescapeCsv(cols[3]||"[]"))||[];}catch(e){} let ss; try{ const raw=unescapeCsv(cols[4]||""); ss=raw?JSON.parse(raw):undefined; }catch(e){ ss=undefined; } if(cols[1]) grpEns().push({id:cols[1],name:unescapeCsv(cols[2]||""),memberIds:Array.from(new Set(mi)),subjectsSel:Array.isArray(ss)?ss:undefined}); }
   else if(type==="room"){ const r=unescapeCsv(cols[2]||""); if(r) schEns().rooms.push(r); }
   else if(type==="scheduleEvent"){ let ci=[]; try{ci=JSON.parse(unescapeCsv(cols[3]||"[]"))||[];}catch(e){} schEns().events.push({id:cols[1],subject:unescapeCsv(cols[2]||""),classIds:ci,room:unescapeCsv(cols[4]||""),date:cols[5],start:cols[6],end:cols[7],cancelled:cols[8]==="1",changed:cols[9]==="1",serie:cols[10]||"",hors:cols[11]==="1",holCancel:cols[12]==="1",created:cols[13]||"",evt:cols[14]==="1",color:cols[15]||undefined,profId:unescapeCsv(cols[16]||"")}); }
-  else if(type==="post"){ if(!Array.isArray(DATA.posts)) DATA.posts=[]; let au={}; try{au=JSON.parse(unescapeCsv(cols[4]||"{}"))||{};}catch(e){} DATA.posts.push({id:cols[1],html:unescapeCsv(cols[2]||""),color:cols[3]||"",all:!!au.all,ids:Array.isArray(au.ids)?au.ids:[],createdAt:cols[5]||"",author:unescapeCsv(cols[6]||""),updatedAt:cols[7]||""}); }
+  else if(type==="post"){ if(!Array.isArray(DATA.posts)) DATA.posts=[]; let au={}; try{au=JSON.parse(unescapeCsv(cols[4]||"{}"))||{};}catch(e){} DATA.posts.push({id:cols[1],html:unescapeCsv(cols[2]||""),color:cols[3]||"",all:!!au.all,ids:Array.isArray(au.ids)?au.ids:[],createdAt:cols[5]||"",author:unescapeCsv(cols[6]||""),updatedAt:cols[7]||"",pid:cols[8]||"",poll:(()=>{ try{ const v=cols[9]?JSON.parse(unescapeCsv(cols[9])):null; return (v&&typeof v==="object"&&Array.isArray(v.opts))?v:null; }catch(e){ return null; } })()}); }
   else if(type==="msg"){ if(!Array.isArray(DATA.messages)) DATA.messages=[]; DATA.messages.push({id:cols[1],sid:cols[2],dir:cols[3],text:unescapeCsv(cols[4]||""),at:cols[5]||"",read:cols[6]==="1",bid:cols[7]||"",bl:unescapeCsv(cols[8]||""),bs:unescapeCsv(cols[9]||""),priv:cols[10]==="1"}); }
   else if(type==="compHierarchy"){
    try {
@@ -15194,7 +15263,11 @@ function initApp(){
   correction: null,
  quiz: null,
  studentDatePinned: false,
- filter: { cls:"", group:"", student:"", subject:"" }
+ filter: { cls:"", group:"", student:"", subject:"" },
+ offSchedule: false,
+ offTargets: { cls:[], grp:[], stu:[] },
+ msOpen: "",
+ draftExtra: []
  };
  const HW_ALL="__ALL__";
 
@@ -15209,7 +15282,7 @@ function initApp(){
    .replace(/\son\w+='[^']*'/gi,"");
  }
  /* ── Fichiers joints à un devoir (stockés dans Google Drive ; on ne garde que {id, name, mime, size}) ── */
-  const HW_FILE_MAX=10*1024*1024, HW_FILES_PER_HW=10;
+  const HW_FILE_MAX=1024*1024*1024, HW_FILES_PER_HW=50;
   function hwCleanFiles(arr){
    if(!Array.isArray(arr)) return [];
    return arr.map(f=>({ id:otCleanImgId(f&&f.id), name:String((f&&f.name)||"fichier").slice(0,120), mime:String((f&&f.mime)||"").slice(0,100), size:Math.max(0,Number(f&&f.size)||0) })).filter(f=>f.id).slice(0,HW_FILES_PER_HW);
@@ -15261,7 +15334,7 @@ function initApp(){
    const label=btn?btn.textContent:"";
    for(const f of list){
     if(draft.files.length>=HW_FILES_PER_HW){ toast("Maximum "+HW_FILES_PER_HW+" fichiers par devoir."); break; }
-    if(f.size>HW_FILE_MAX){ toast("« "+f.name+" » dépasse 10 Mo."); continue; }
+    if(f.size>HW_FILE_MAX){ toast("« "+f.name+" » dépasse 1 Go."); continue; }
     try{
      if(btn){ btn.disabled=true; btn.textContent="Envoi de « "+f.name.slice(0,24)+" »…"; }
      const data=await hwReadB64(f);
@@ -15283,6 +15356,7 @@ function initApp(){
    contentHtml: sanitizeHomeworkHtml(raw?.contentHtml || ""),
     files: hwCleanFiles(raw?.files),
     isExam: !!raw?.isExam,
+    offSchedule: !!raw?.offSchedule,
    testIds: Array.isArray(raw?.testIds) ? raw.testIds.filter(Boolean) : [],
    /* tests de ce devoir proposés en mode entraînement (undefined = ancien devoir : on reprend le réglage historique du test) */
    trainingIds: Array.isArray(raw?.trainingIds) ? raw.trainingIds.filter(Boolean) : undefined,
@@ -15548,6 +15622,7 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
  }
  function startHomeworkDraft(homeworkId=null){
   ensureHomeworkStore();
+  HOMEWORK_STATE.draftExtra=[];
   HOMEWORK_STATE.editTitle=false;
   if(homeworkId){
    const existing=getHomeworkById(homeworkId);
@@ -15555,6 +15630,16 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
    HOMEWORK_STATE.draft=normalizeHomeworkEntry({...existing, locked:false});
   }else{
    const info=homeworkTeacherCalendarInfo();
+   if(info.off){
+    if(!info.specT || !info.specS){ alert("Sélectionne au moins une classe, un groupe ou un élève, et une matière."); return; }
+    const tg=info.targets.slice();
+    const coll=tg.find(t=>hasHomeworkCollision({id:"",dateISO:HOMEWORK_STATE.selectedDate,classId:t,subject:info.s}));
+    if(coll){ alert("Un devoir existe déjà pour « "+homeworkClassName(coll)+" », cette matière et cette date."); return; }
+    HOMEWORK_STATE.draftExtra=tg.slice(1);
+    HOMEWORK_STATE.draft=normalizeHomeworkEntry({ dateISO:HOMEWORK_STATE.selectedDate, classId:tg[0], subject:info.s, contentHtml:"", isExam:false, testIds:[], locked:false, offSchedule:true });
+    renderHomeworkView();
+    return;
+   }
    if(!info.specT || !info.specS){ alert("Sélectionne une classe, un groupe ou un élève, et une matière précises pour ajouter un devoir."); return; }
    const classId=info.t, subject=info.s;
    if(!info.solo && !info.lessonDates.has(HOMEWORK_STATE.selectedDate)){
@@ -15581,6 +15666,7 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
  function cancelHomeworkDraft(){
   try{ if(HOMEWORK_STATE.draft) delete WR.draftReq[HOMEWORK_STATE.draft.id]; }catch(e){}
   HOMEWORK_STATE.draft=null;
+  HOMEWORK_STATE.draftExtra=[];
   renderHomeworkView();
  }
  function deleteHomeworkDraft(){
@@ -15653,6 +15739,13 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
   }
   ensureHomeworkStore();
   const idx=DATA.homework.findIndex(item=>item.id===draft.id);
+  const extras=(idx<0 ? (HOMEWORK_STATE.draftExtra||[]) : []).filter(t=>t && t!==draft.classId);
+  let copies=[];
+  if(extras.length){
+   const clash=extras.find(t=>hasHomeworkCollision({id:"",dateISO:draft.dateISO,classId:t,subject:draft.subject}));
+   if(clash){ alert("Un devoir existe déjà pour « "+homeworkClassName(clash)+" », cette matière et cette date."); return; }
+   if(window.edHwDenied && extras.some(t=>window.edHwDenied({...draft,classId:t}))) return;
+  }
   if(idx>=0){
    /* test retiré de l'assignation : les rendus correspondants sont effacés (il pourra être refait s'il est redonné) */
    const previous=DATA.homework[idx];
@@ -15661,14 +15754,62 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
     (DATA.homeworkSubmissions||[]).filter(x=>x.homeworkId===previous.id && x.testId===testId).forEach(sub=>purgeHomeworkSubmission(previous,sub));
    });
    DATA.homework[idx]=draft;
-  }else DATA.homework.push(draft);
+  }else{
+   DATA.homework.push(draft);
+   /* plusieurs destinataires : un devoir identique est créé pour chacun (même date, même matière, même contenu) */
+   const wrSt=(typeof WR!=="undefined" && WR.draftReq) ? WR.draftReq[draft.id] : null;
+   copies=extras.map(t=>{
+    if(isSoloId(t)) { try{ ensureSoloGroup(String(t).slice(SOLO_PFX.length)); }catch(e){} }
+    const c=normalizeHomeworkEntry({...draft, id:makeUid("hw"), classId:t,
+     files:(draft.files||[]).map(f=>({...f})), testIds:(draft.testIds||[]).slice(),
+     trainingIds:Array.isArray(draft.trainingIds)?draft.trainingIds.slice():undefined,
+     createdAt:draft.createdAt, updatedAt:draft.updatedAt});
+    DATA.homework.push(c);
+    if(wrSt && wrSt.touched && wrSt.on) WR.draftReq[c.id]={...wrSt};
+    return c;
+   });
+  }
   HOMEWORK_STATE.draft=null;
-  try{ wrApplyDraftRequest(draft); }catch(e){ console.error(e); }
+  HOMEWORK_STATE.draftExtra=[];
+  (async()=>{ try{ await wrApplyDraftRequest(draft); for(const c of copies){ await wrApplyDraftRequest(c); } }catch(e){ console.error(e); } })();
   syncHomeworkDirectGrades();
   saveData();
   rebuildUI();
   renderHomeworkView();
   renderOnlineTestsView();
+ }
+ function hwOffTargets(){
+  const o=HOMEWORK_STATE.offTargets||{cls:[],grp:[],stu:[]}, out=[];
+  (o.cls||[]).forEach(id=>{ if(id && !out.includes(id)) out.push(id); });
+  (o.grp||[]).forEach(id=>{ if(id && !out.includes(id)) out.push(id); });
+  (o.stu||[]).forEach(id=>{ if(!id) return; try{ ensureSoloGroup(id); }catch(e){} const v=soloGrpId(id); if(!out.includes(v)) out.push(v); });
+  return out;
+ }
+ function hwOffPermOk(t){
+  try{ return isSoloId(t) ? window.edOkStu(String(t).slice(SOLO_PFX.length),null) : window.edOkCls(t,null); }catch(e){ return true; }
+ }
+ function hwDraftNames(d){
+  const ids=[d.classId].concat((HOMEWORK_STATE.draft && HOMEWORK_STATE.draft.id===d.id) ? (HOMEWORK_STATE.draftExtra||[]) : []);
+  return ids.map(homeworkClassName).join(", ");
+ }
+ function hwMsHtml(kind,label,items,sel){
+  const open=HOMEWORK_STATE.msOpen===kind, n=sel.length;
+  const one=n===1 ? ((items.find(x=>x.id===sel[0])||{}).name||"1 sélectionné") : "";
+  const txt=n ? (n===1 ? one : n+" sélectionnés") : "—";
+  let body="", lastG=null;
+  items.forEach(x=>{
+   if(x.g!==undefined && x.g!==lastG){ body+=`<div class="hw-ms-grp">${escHtml(x.g)}</div>`; lastG=x.g; }
+   body+=`<label class="hw-ms-opt"><input type="checkbox" data-hw-ms-opt="${kind}" value="${escHtml(x.id)}" ${sel.includes(x.id)?"checked":""}><span>${escHtml(x.name)}</span></label>`;
+  });
+  return `<div class="hwf"><label>${label}</label>
+   <div class="hw-ms ${open?"open":""}">
+    <button type="button" class="hw-ms-btn" data-hw-ms-toggle="${kind}" aria-expanded="${open?"true":"false"}"><span class="hw-ms-txt ${n?"has":""}">${escHtml(txt)}</span>${n>1?`<em>${n}</em>`:""}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="hw-ms-panel" ${open?"":"hidden"}>
+     ${items.length>8?`<input type="search" class="hw-ms-q" data-hw-ms-q placeholder="Rechercher…" aria-label="Rechercher">`:""}
+     <div class="hw-ms-list">${items.length?body:'<div class="hw-ms-empty">Aucun élément</div>'}</div>
+     ${n?`<button type="button" class="hw-ms-clear" data-hw-ms-clear="${kind}">Tout décocher</button>`:""}
+    </div>
+   </div></div>`;
  }
  function homeworkAllSubjects(){
   const out=[]; const add=n=>{ if(n && !out.includes(n)) out.push(n); };
@@ -15690,6 +15831,15 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
  }
  function normalizeHomeworkFilter(){
   const f=HOMEWORK_STATE.filter;
+  if(HOMEWORK_STATE.offSchedule){
+   if(f.subject===HW_ALL) f.subject="";
+   if(f.subject && !homeworkAllSubjects().includes(f.subject)) f.subject="";
+   const o=HOMEWORK_STATE.offTargets;
+   o.cls=(o.cls||[]).filter(id=>DATA.classes.some(c=>c.id===id));
+   o.grp=(o.grp||[]).filter(id=>!!grpById(id));
+   o.stu=(o.stu||[]).filter(id=>!!homeworkStudentById(id));
+   return;
+  }
   if(f.student && !homeworkStudentById(f.student)) f.student="";
   if(f.student){ f.group=""; f.cls=""; ensureSoloGroup(f.student); }
   if(f.group && !grpById(f.group)) f.group="";
@@ -15703,7 +15853,14 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
   if(f.subject && f.subject!==HW_ALL && !f.group && !specT && !homeworkAllSubjects().includes(f.subject)) f.subject="";
  }
  function homeworkFilterMatches(item){
-  if(!window.edHwOk(item.classId,item.subject)) return false;
+  if(item.offSchedule){ if(!hwOffPermOk(item.classId)) return false; }
+  else if(!window.edHwOk(item.classId,item.subject)) return false;
+  if(HOMEWORK_STATE.offSchedule){
+   const sel=hwOffTargets(), s0=HOMEWORK_STATE.filter.subject;
+   if(sel.length && !sel.includes(item.classId)) return false;
+   if(s0 && s0!==HW_ALL && item.subject!==s0) return false;
+   return true;
+  }
   const f=HOMEWORK_STATE.filter, t=hwFilterTarget(f), s=f.subject;
   if(t && t!==HW_ALL && item.classId!==t) return false;
   if(s && s!==HW_ALL && item.subject!==s) return false;
@@ -15719,6 +15876,11 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
  }
  function homeworkTeacherCalendarInfo(){
   normalizeHomeworkFilter();
+  if(HOMEWORK_STATE.offSchedule){
+   const sel=hwOffTargets(), s=HOMEWORK_STATE.filter.subject;
+   const hwDates=new Set((DATA.homework||[]).filter(homeworkFilterMatches).map(i=>i.dateISO));
+   return { t:sel[0]||"", s, specT:sel.length>0, specS:!!s && s!==HW_ALL, hwDates, restrict:false, lessonDates:null, solo:false, off:true, targets:sel };
+  }
   const f=HOMEWORK_STATE.filter, t=hwFilterTarget(f), s=f.subject;
   const specT=!!t && t!==HW_ALL, specS=!!s && s!==HW_ALL;
   const hwDates=new Set((DATA.homework||[]).filter(homeworkFilterMatches).map(i=>i.dateISO));
@@ -15799,7 +15961,7 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
   const f=HOMEWORK_STATE.filter;
   const classes=homeworkSortedClasses();
   const groups=grpUi().filter(g=>window.edOkCls(g.id,null)).slice().sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true,sensitivity:"base"}));
-  const subjects=info.specT ? homeworkClassSubjects(info.t) : homeworkAllSubjects();
+  const subjects=(info.off || !info.specT) ? homeworkAllSubjects() : homeworkClassSubjects(info.t);
   const date=HOMEWORK_STATE.selectedDate;
   const stuOpts=(()=>{
    const studs=(DATA.students||[]).filter(x=>window.edOkStu(x.id,null)).sort((a,b)=>(a.last||"").localeCompare(b.last||"","fr")||(a.first||"").localeCompare(b.first||"","fr")); let h="";
@@ -15812,13 +15974,30 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
    return h;
   })();
   let addReason="";
-  if(!info.specT || !info.specS) addReason="Sélectionne une classe, un groupe ou un élève, et une matière précises.";
+  if(info.off){
+   if(!info.specT || !info.specS) addReason="Sélectionne au moins une classe, un groupe ou un élève, et une matière.";
+   else if(info.targets.some(t=>hasHomeworkCollision({id:"",dateISO:date,classId:t,subject:info.s}))) addReason="Un devoir existe déjà pour l’un des destinataires, cette matière et cette date.";
+  }
+  else if(!info.specT || !info.specS) addReason="Sélectionne une classe, un groupe ou un élève, et une matière précises.";
   else if(!info.solo && !info.lessonDates.has(date)) addReason="Aucun cours de cette matière pour cette classe à cette date dans l’emploi du temps.";
   else if(hasHomeworkCollision({id:"",dateISO:date,classId:info.t,subject:info.s})) addReason="Un devoir existe déjà pour cette classe, cette matière et cette date.";
+  const offToggleHtml=`<label class="hwf-off ${info.off?"is-on":""}" title="Donner un devoir un jour où il n’y a pas cours dans la matière (la matière s’affichera en rouge)"><input type="checkbox" id="homeworkOffToggle" ${info.off?"checked":""}><span>Hors emploi du temps</span></label>`;
+  const offTargetsHtml=(()=>{
+   if(!info.off) return "";
+   const o=HOMEWORK_STATE.offTargets;
+   const clsItems=classes.map(c=>({id:c.id,name:c.name}));
+   const grpItems=groups.map(g=>({id:g.id,name:g.name}));
+   const studs=(DATA.students||[]).filter(x=>window.edOkStu(x.id,null)).sort((a,b)=>(a.last||"").localeCompare(b.last||"","fr")||(a.first||"").localeCompare(b.first||"","fr"));
+   const stuItems=[];
+   homeworkSortedClasses().forEach(c=>studs.filter(x=>x.classId===c.id).forEach(x=>stuItems.push({id:x.id,name:((x.last||"")+" "+(x.first||"")).trim(),g:c.name})));
+   studs.filter(x=>!homeworkSortedClasses().some(c=>c.id===x.classId)).forEach(x=>stuItems.push({id:x.id,name:((x.last||"")+" "+(x.first||"")).trim(),g:"Sans classe"}));
+   return `<div class="hwf-target hwf-target-ms">${hwMsHtml("cls","Classes",clsItems,o.cls||[])}${hwMsHtml("grp","Groupes",grpItems,o.grp||[])}${hwMsHtml("stu","Élèves",stuItems,o.stu||[])}</div>`;
+  })();
   return `
    <div class="homework-toolbar ${HOMEWORK_STATE.draft ? "is-hidden" : ""}">
     <div class="hwf-bar">
-     <div class="hwf-target">
+     ${offToggleHtml}
+     ${info.off ? offTargetsHtml : `<div class="hwf-target">
       <div class="hwf">
        <label for="homeworkClassSelect">Classe</label>
        <select id="homeworkClassSelect">
@@ -15837,12 +16016,12 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
        <label for="homeworkStudentSelect">Élève</label>
        <select id="homeworkStudentSelect" aria-label="Élève"><option value="">—</option>${stuOpts}</select>
       </div>
-     </div>
+     </div>`}
      <div class="hwf hwf-subject">
       <label for="homeworkSubjectSelect">Matière</label>
       <select id="homeworkSubjectSelect">
        <option value="" ${!f.subject?"selected":""}>—</option>
-       <option value="${HW_ALL}" ${f.subject===HW_ALL?"selected":""} ${info.specT?"":"disabled"}>Toutes matières</option>
+       <option value="${HW_ALL}" ${f.subject===HW_ALL?"selected":""} ${(info.specT && !info.off)?"":"disabled"}>Toutes matières</option>
        ${subjects.map(subject=>`<option value="${escHtml(subject)}" ${subject===f.subject?"selected":""}>${escHtml(subject)}</option>`).join("")}
       </select>
      </div>
@@ -15878,16 +16057,16 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
  function renderHomeworkEditorCard(){
   const draft=HOMEWORK_STATE.draft;
   if(!draft){ HOMEWORK_STATE.editTitle=false; return ""; }
-  const className=homeworkClassName(draft.classId);
+  const className=hwDraftNames(draft);
   const titleHtml = HOMEWORK_STATE.editTitle ? `
       <div class="homework-title-edit">
        <select id="homeworkDraftClassSelect" aria-label="Classe">${homeworkTargetOptionsHtml(draft.classId,"cls")}</select>
        <select id="homeworkDraftGroupSelect" aria-label="Groupe">${homeworkTargetOptionsHtml(draft.classId,"grp")}</select>
        <select id="homeworkDraftStudentSelect" aria-label="Élève">${homeworkTargetOptionsHtml(draft.classId,"stu")}</select>
-       <select id="homeworkDraftSubjectSelect" aria-label="Matière">${(()=>{ const subs=homeworkClassSubjects(draft.classId); if(draft.subject && !subs.includes(draft.subject)) subs.unshift(draft.subject); return subs.map(sub=>`<option value="${escHtml(sub)}" ${sub===draft.subject?"selected":""}>${escHtml(sub)}</option>`).join(""); })()}</select>
+       <select id="homeworkDraftSubjectSelect" aria-label="Matière">${(()=>{ const subs=draft.offSchedule ? homeworkAllSubjects() : homeworkClassSubjects(draft.classId); if(draft.subject && !subs.includes(draft.subject)) subs.unshift(draft.subject); return subs.map(sub=>`<option value="${escHtml(sub)}" ${sub===draft.subject?"selected":""}>${escHtml(sub)}</option>`).join(""); })()}</select>
        <button type="button" class="homework-title-ok" data-hw-action="confirm-title" title="Valider le destinataire et la matière" aria-label="Valider le destinataire et la matière"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
       </div>` : `
-      <h4><span class="class-name">${escHtml(className)}</span> - <span class="subject-name">${escHtml(draft.subject)}</span>
+      <h4><span class="class-name">${escHtml(className)}</span> - <span class="subject-name ${draft.offSchedule?"is-off":""}">${escHtml(draft.subject)}</span>
        <button type="button" class="homework-title-pencil" data-hw-action="edit-title" title="Modifier le destinataire (classe, groupe ou élève) et la matière" aria-label="Modifier le destinataire et la matière"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>
       </h4>`;
   return `
@@ -15896,6 +16075,7 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
      <div>
       ${titleHtml}
       <div class="homework-entry-date">${escHtml(homeworkFormatLong(draft.dateISO))}</div>
+      ${draft.offSchedule?'<div class="hw-off-note">Hors emploi du temps : la matière s’affichera en rouge.'+((HOMEWORK_STATE.draftExtra||[]).length?' Ce devoir sera créé pour chacun des '+(1+HOMEWORK_STATE.draftExtra.length)+' destinataires.':'')+'</div>':""}
      </div>
     </div>
     <div class="homework-editor-meta">
@@ -15955,7 +16135,7 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
     <button type="button" class="homework-entry-edit" data-hw-action="edit-homework" data-homework-id="${escHtml(homework.id)}" title="Modifier">✎</button>
     <div class="homework-entry-title" style="padding-left:42px;">
      <div>
-      <h4><span class="class-name">${escHtml(className)}</span> - <span class="subject-name">${escHtml(homework.subject)}</span></h4>
+      <h4><span class="class-name">${escHtml(className)}</span> - <span class="subject-name ${homework.offSchedule?"is-off":""}">${escHtml(homework.subject)}</span></h4>
       <div class="homework-entry-date">${escHtml(homeworkFormatLong(homework.dateISO))}</div>
      </div>
       <label class="hw-done-row" title="Cocher quand le devoir est fait">
@@ -18079,13 +18259,61 @@ function handleHomeworkActionClick(btn){
  });
 });
 
+ /* ── Devoirs « hors emploi du temps » : case + listes déroulantes à cocher ── */
+ (function(){
+  const hv=document.getElementById("homeworkView"); if(!hv) return;
+  const rerender=()=>{
+   const lists={}; hv.querySelectorAll(".hw-ms-list").forEach(l=>{ const k=l.closest(".hw-ms")?.querySelector("[data-hw-ms-toggle]")?.dataset.hwMsToggle; if(k) lists[k]=l.scrollTop; });
+   renderHomeworkView();
+   hv.querySelectorAll(".hw-ms-list").forEach(l=>{ const k=l.closest(".hw-ms")?.querySelector("[data-hw-ms-toggle]")?.dataset.hwMsToggle; if(k && lists[k]) l.scrollTop=lists[k]; });
+  };
+  hv.addEventListener("click",e=>{
+   const tg=e.target.closest("[data-hw-ms-toggle]");
+   if(tg){ const k=tg.dataset.hwMsToggle; HOMEWORK_STATE.msOpen=(HOMEWORK_STATE.msOpen===k)?"":k; renderHomeworkView(); return; }
+   const clr=e.target.closest("[data-hw-ms-clear]");
+   if(clr){ HOMEWORK_STATE.offTargets[clr.dataset.hwMsClear]=[]; rerender(); return; }
+  });
+  document.addEventListener("click",e=>{
+   if(!HOMEWORK_STATE.msOpen) return;
+   if(e.target.closest(".hw-ms")) return;
+   HOMEWORK_STATE.msOpen=""; if(document.getElementById("homeworkMainContent")) renderHomeworkView();
+  });
+  hv.addEventListener("change",e=>{
+   const t=e.target;
+   if(t.id==="homeworkOffToggle"){
+    const f=HOMEWORK_STATE.filter;
+    HOMEWORK_STATE.offSchedule=!!t.checked; HOMEWORK_STATE.msOpen="";
+    if(t.checked){
+     const o=HOMEWORK_STATE.offTargets;
+     if(!(o.cls.length||o.grp.length||o.stu.length)){
+      if(f.student) o.stu=[f.student]; else if(f.group) o.grp=[f.group]; else if(f.cls && f.cls!==HW_ALL) o.cls=[f.cls];
+     }
+     if(f.subject===HW_ALL) f.subject="";
+    }
+    renderHomeworkView(); return;
+   }
+   if(t.matches && t.matches("[data-hw-ms-opt]")){
+    const k=t.dataset.hwMsOpt, arr=HOMEWORK_STATE.offTargets[k]||(HOMEWORK_STATE.offTargets[k]=[]);
+    const i=arr.indexOf(t.value);
+    if(t.checked && i<0) arr.push(t.value); else if(!t.checked && i>=0) arr.splice(i,1);
+    HOMEWORK_STATE.msOpen=k; rerender(); return;
+   }
+  });
+  hv.addEventListener("input",e=>{
+   const q=e.target.closest && e.target.closest("[data-hw-ms-q]"); if(!q) return;
+   const needle=q.value.trim().toLowerCase(), panel=q.closest(".hw-ms-panel");
+   panel.querySelectorAll(".hw-ms-opt").forEach(l=>{ l.style.display=(!needle||l.textContent.toLowerCase().includes(needle))?"":"none"; });
+   panel.querySelectorAll(".hw-ms-grp").forEach(g=>{ let n=g.nextElementSibling, vis=false; while(n && !n.classList.contains("hw-ms-grp")){ if(n.style.display!=="none") vis=true; n=n.nextElementSibling; } g.style.display=vis?"":"none"; });
+  });
+ })();
+
  const originalBuildCSVText=buildCSVText;
  buildCSVText=function(){
   ensureHomeworkStore();
   const base=originalBuildCSVText();
   const extra=[];
   DATA.homework.forEach(item=>{
-   extra.push(["homework",item.id,item.dateISO,item.classId,escapeCsv(item.subject||""),escapeCsv(item.contentHtml||""),item.isExam?1:0,item.locked?1:0,escapeCsv(JSON.stringify(item.testIds||[])),item.createdAt||"",item.updatedAt||"",Array.isArray(item.trainingIds)?escapeCsv(JSON.stringify(item.trainingIds)):"",(item.files&&item.files.length)?escapeCsv(JSON.stringify(item.files)):""].join(";"));
+   extra.push(["homework",item.id,item.dateISO,item.classId,escapeCsv(item.subject||""),escapeCsv(item.contentHtml||""),item.isExam?1:0,item.locked?1:0,escapeCsv(JSON.stringify(item.testIds||[])),item.createdAt||"",item.updatedAt||"",Array.isArray(item.trainingIds)?escapeCsv(JSON.stringify(item.trainingIds)):"",(item.files&&item.files.length)?escapeCsv(JSON.stringify(item.files)):"",item.offSchedule?1:""].join(";"));
   });
   DATA.homeworkSubmissions.forEach(item=>{
    extra.push(["homeworkSubmission",item.id,item.homeworkId,item.testId,item.studentId,escapeCsv(JSON.stringify(item.answers||{})),escapeCsv(JSON.stringify(item.autoResult||null)),item.submittedAt||"",escapeCsv(JSON.stringify(item.review||{})),item.validatedAt||"",item.publishedAt||"",escapeCsv(item.manualOverride||""),item.noteId||""].join(";"));
@@ -18126,6 +18354,7 @@ function handleHomeworkActionClick(btn){
      testIds,
      trainingIds: (()=>{ try{ const v=cols[11]?JSON.parse(unescapeCsv(cols[11])):undefined; return Array.isArray(v)?v:undefined; }catch(e){ return undefined; } })(),
      files: (()=>{ try{ const v=cols[12]?JSON.parse(unescapeCsv(cols[12])):[]; return Array.isArray(v)?v:[]; }catch(e){ return []; } })(),
+     offSchedule: cols[13]==="1",
      createdAt: cols[9]||"",
      updatedAt: cols[10]||""
     }));
@@ -18196,7 +18425,9 @@ function handleHomeworkActionClick(btn){
  };
  /* ══════ Devoirs à rendre : demande du professeur → fichiers des élèves (un dossier Drive par demande) ══════ */
  const WR={ reqs:[], subs:[], loading:false, loaded:false, seen:false, list:[], at:0, pick:{}, busy:{}, prog:{}, open:new Set(), dl:{}, pending:{}, edit:{}, seenBusy:{} };
- const WR_MAX_FILES=5, WR_MAX_FILE=8*1024*1024, WR_MAX_TOTAL=15*1024*1024;
+ const WR_MAX_FILES=50, WR_MAX_FILE=1024*1024*1024, WR_MAX_TOTAL=1024*1024*1024;
+ let WR_DIRECT=true;   /* envoi direct vers Drive ; passe à false si le navigateur n'arrive pas à joindre Drive (repli par le serveur) */
+ const WR_LEGACY_MAX=8*1024*1024;   /* taille max par fichier pour l'envoi de secours via le serveur */
  const wrFr=iso=>homeworkDateToFr(iso)||String(iso||"");
  const wrNm=s=>s?(((s.first||"")+" "+(s.last||"")).trim()):"";
  const wrWhen=iso=>{ const d=new Date(iso); return isNaN(d)?"":d.toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); };
@@ -18583,7 +18814,7 @@ function handleHomeworkActionClick(btn){
   const pickHtml=picks.map((f,i)=>`<div class="wr-pick"><span>${escHtml(f.name)} · ${hwFmtSize(f.size)}</span><button type="button" data-wr="unpick" data-rid="${rid}" data-i="${i}" aria-label="Retirer">×</button></div>`).join("");
   const drop=(label)=>`<label class="wr-drop" data-wr-drop="${rid}">
      <input type="file" multiple class="wr-file" data-rid="${rid}">
-     <span>${label}Glisse tes fichiers ici ou <u>choisis-les</u></span><br><small>${WR_MAX_FILES+" fichiers maximum · 8 Mo par fichier"}</small>
+     <span>${label}Glisse tes fichiers ici ou <u>choisis-les</u></span><br><small>${WR_MAX_FILES+" fichiers maximum · 1 Go par fichier"}</small>
     </label>`;
   let body="";
   if(!sent){
@@ -18659,8 +18890,8 @@ function handleHomeworkActionClick(btn){
   const sizeOf=()=>kept.reduce((s,x)=>s+(Number(x.size)||0),0)+cur.reduce((s,x)=>s+x.size,0);
   for(const f of files){
    if(cur.length+kept.length>=WR_MAX_FILES){ toast("Maximum "+WR_MAX_FILES+" fichiers."); break; }
-   if(f.size>WR_MAX_FILE){ toast("« "+f.name+" » dépasse 8 Mo."); continue; }
-   if(sizeOf()+f.size>WR_MAX_TOTAL){ toast("Total limité à 15 Mo."); break; }
+   if(f.size>WR_MAX_FILE){ toast("« "+f.name+" » dépasse 1 Go."); continue; }
+   if(sizeOf()+f.size>WR_MAX_TOTAL){ toast("Total limité à 1 Go."); break; }
    if(!f.size){ toast("« "+f.name+" » est vide."); continue; }
    cur.push(f);
   }
@@ -18705,6 +18936,107 @@ function handleHomeworkActionClick(btn){
   }
   delete WR.pending[rid]; wrRenderStudent();
  }
+/* ── envoi des fichiers : direct vers Drive (session « resumable » ouverte par le serveur), morceaux de 16 Mo ── */
+ function wrXhrPut(url,body,headers,onProg){
+  return new Promise((res,rej)=>{
+   const x=new XMLHttpRequest();
+   try{ x.open("PUT",url); }catch(e){ return rej(Object.assign(new Error("réseau"),{net:true})); }
+   Object.keys(headers||{}).forEach(k=>x.setRequestHeader(k,headers[k]));
+   x.timeout=15*60*1000;
+   if(onProg && x.upload) x.upload.onprogress=e=>{ if(e.lengthComputable) onProg(e.loaded); };
+   x.onload=()=>res({ status:x.status, text:x.responseText||"" });
+   x.onerror=()=>rej(Object.assign(new Error("réseau"),{net:true}));
+   x.ontimeout=()=>rej(Object.assign(new Error("délai dépassé"),{net:true}));
+   x.send(body);
+  });
+ }
+ async function wrPutResumable(url,blob,onProg){
+  const total=blob.size, CH=16*1024*1024;   /* multiple de 256 Kio, exigé par Drive */
+  let start=0, essais=0, id=null, vu=false;
+  while(start<total){
+   const end=Math.min(start+CH,total)-1, base=start;
+   let r;
+   try{
+    r=await wrXhrPut(url,blob.slice(start,end+1),{ "Content-Range":"bytes "+start+"-"+end+"/"+total },b=>{ if(b>0) vu=true; onProg(base+b); });
+   }catch(e){
+    if(start===0 && !vu && essais===0) throw Object.assign(new Error("Drive injoignable"),{noDirect:true});   /* aucun octet parti : navigateur bloqué (CORS…) */
+    if(++essais>5) throw new Error("connexion interrompue pendant l’envoi");
+    await cloudSleep(1200*essais); continue;
+   }
+   if(r.status===308){ start=end+1; essais=0; onProg(start); continue; }
+   if(r.status===200||r.status===201){ try{ id=JSON.parse(r.text).id; }catch(e){} start=total; onProg(total); break; }
+   if(r.status>=500||r.status===429||r.status===408){
+    if(++essais>5) throw new Error("Drive indisponible ("+r.status+")");
+    await cloudSleep(1200*essais); continue;
+   }
+   throw Object.assign(new Error("Drive a refusé l’envoi ("+r.status+")"), (r.status===401||r.status===403||r.status===0)?{noDirect:true}:{});
+  }
+  if(!id) throw new Error("réponse de Drive incomplète");
+  return id;
+ }
+ /* envoi de secours : par morceaux de 90 Ko via le serveur (limité à 8 Mo par fichier) */
+ async function wrLegacyUpload(f,onProg){
+  const data=await hwReadB64(f.blob), CH=90000;
+  const uid=Math.random().toString(36).slice(2,10)+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const n=Math.max(1,Math.ceil(data.length/CH)), tasks=[];
+  for(let i=0;i<n;i++) tasks.push({ i, d:data.slice(i*CH,(i+1)*CH) });
+  let next=0, failed=null, done=0;
+  const worker=async()=>{
+   while(!failed){
+    const k=next++; if(k>=tasks.length) return;
+    const t=tasks[k]; let ok=false, last=null;
+    for(let essai=0;essai<3&&!ok;essai++){
+     try{
+      const rr=await api("workChunk",Object.assign({ uid, i:t.i, d:t.d }, wrIsPreview()?{ eleveId:AUTH.studentId }:{}));
+      if(rr&&rr.ok) ok=true; else{ last=new Error((rr&&rr.error)||"échec de l’envoi"); if(rr&&rr.error&&rr.error!=="busy") break; }
+     }catch(e){ last=e; }
+     if(!ok) await cloudSleep(600*(essai+1));
+    }
+    if(!ok){ failed=last||new Error("échec de l’envoi"); return; }
+    done+=t.d.length; onProg(Math.round(done/data.length*f.blob.size));
+   }
+  };
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  if(failed) throw failed;
+  return { name:f.name, mime:f.mime, uid, n };
+ }
+ async function wrUploadAll(rid,prep){
+  const manifest=new Array(prep.length);
+  if(!prep.length) return manifest;
+  const totalBytes=prep.reduce((s,f)=>s+f.blob.size,0)||1, sent=prep.map(()=>0);
+  const show=()=>{ const b=sent.reduce((a,x)=>a+x,0), pc=Math.min(100,Math.round(b/totalBytes*100)); wrSetProgress(rid,8+Math.round(pc*0.87),"Envoi… "+pc+" %",false); };
+  show();
+  let sessions=null;
+  if(WR_DIRECT && prep.every(f=>f.blob.size>0)){
+   try{
+    const j=await api("workInit",Object.assign({ demandeId:rid, origin:location.origin, files:prep.map(f=>({ name:f.name, mime:f.mime, size:f.blob.size })) }, wrIsPreview()?{ eleveId:AUTH.studentId }:{}));
+    if(j&&j.ok&&Array.isArray(j.sessions)&&j.sessions.length===prep.length) sessions=j.sessions;
+    else if(j&&j.ok===false&&j.error&&j.error!=="direct_indisponible"&&j.error!=="action inconnue") throw new Error(j.error);
+   }catch(e){
+    if(e&&e.message&&!/réseau|fetch|Failed|Load failed|trop de temps/i.test(e.message)) throw e;
+   }
+   if(!sessions) WR_DIRECT=false;
+  }
+  let next=0, failed=null;
+  const traiter=async i=>{
+   const f=prep[i];
+   if(sessions && WR_DIRECT){
+    try{
+     const fid=await wrPutResumable(sessions[i].url,f.blob,b=>{ sent[i]=b; show(); });
+     manifest[i]={ name:f.name, mime:f.mime, uid:sessions[i].uid, fid, size:f.blob.size };
+     return;
+    }catch(e){
+     if(e&&e.noDirect){ WR_DIRECT=false; sent[i]=0; } else throw e;
+    }
+   }
+   if(f.blob.size>WR_LEGACY_MAX) throw new Error("« "+f.name+" » : l’envoi rapide est indisponible et ce fichier dépasse 8 Mo. Réessaie plus tard ou préviens ton professeur.");
+   manifest[i]=await wrLegacyUpload(f,b=>{ sent[i]=b; show(); });
+  };
+  const pool=async()=>{ while(!failed){ const k=next++; if(k>=prep.length) return; try{ await traiter(k); }catch(e){ failed=failed||e; return; } } };
+  await Promise.all([pool(),pool(),pool()]);
+  if(failed) throw failed;
+  return manifest;
+ }
  async function wrSend(rid){
   if(!wrCanSend(rid)){ delete WR.pick[rid]; delete WR.edit[rid]; wrRenderStudent(); return; }
   const r=WR.list.find(x=>x.id===rid); if(!r||WR.busy[rid]) return;
@@ -18727,50 +19059,17 @@ function handleHomeworkActionClick(btn){
   wrRenderStudent();
   let sentOk=false;
   try{
-   /* préparation des nouveaux fichiers (réduction des photos + lecture) : 0 à 8 % */
-   const out=[]; let total=kept.reduce((s,x)=>s+(Number(x.size)||0),0);
+   /* préparation des nouveaux fichiers (réduction des photos, aucune lecture en mémoire) : 0 à 8 % */
+   const prep=[]; let total=kept.reduce((s,x)=>s+(Number(x.size)||0),0);
    for(let i=0;i<files.length;i++){
     wrSetProgress(rid,Math.round(i/files.length*8),"Préparation de « "+files[i].name.slice(0,30)+" »…",false);
     const p=await wrPrepare(files[i]);
     total+=p.blob.size;
-    out.push({ name:p.name.slice(0,120), mime:p.blob.type||files[i].type||"", data:await hwReadB64(p.blob) });
+    prep.push({ blob:p.blob, name:p.name.slice(0,120), mime:p.blob.type||files[i].type||"" });
    }
-   if(total>WR_MAX_TOTAL) throw new Error("total des fichiers trop volumineux (15 Mo maximum)");
-   /* envoi par morceaux (progression réelle, un morceau raté est renvoyé seul) : 8 à 95 % */
-   const CH=90000, tasks=[]; let totalCh=0, doneCh=0;
-   const manifest=out.map(f=>{
-    const uid=Math.random().toString(36).slice(2,10)+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    const n=Math.max(1,Math.ceil(f.data.length/CH));
-    for(let i=0;i<n;i++) tasks.push({ uid, i, d:f.data.slice(i*CH,(i+1)*CH) });
-    totalCh+=f.data.length;
-    return { name:f.name, mime:f.mime, uid, n };
-   });
-   if(tasks.length){
-    wrSetProgress(rid,8,"Envoi… 0 %",false);
-    let next=0, failed=null;
-    const worker=async()=>{
-     while(!failed){
-      const k=next++; if(k>=tasks.length) return;
-      const t=tasks[k]; let done=false, last=null;
-      for(let essai=0;essai<3&&!done;essai++){
-       try{
-        const rr=await api("workChunk",Object.assign({ uid:t.uid, i:t.i, d:t.d }, wrIsPreview()?{ eleveId:AUTH.studentId }:{}));
-        if(rr&&rr.ok) done=true; else{ last=new Error((rr&&rr.error)||"échec de l’envoi"); if(rr&&rr.error&&rr.error!=="busy") break; }
-       }catch(e){ last=e; }
-       if(!done){
-        wrSetProgress(rid,8+Math.round(doneCh/totalCh*87),"Envoi… "+Math.round(doneCh/totalCh*100)+" % — nouvel essai ("+(essai+1)+"/3) : "+String((last&&last.message)||last).slice(0,70),false);
-        console.warn("workChunk",t.i,last);
-        await cloudSleep(600*(essai+1));
-       }
-      }
-      if(!done){ failed=last||new Error("échec de l’envoi"); return; }
-      doneCh+=t.d.length;
-      wrSetProgress(rid,8+Math.round(doneCh/totalCh*87),"Envoi… "+Math.round(doneCh/totalCh*100)+" %",false);
-     }
-    };
-    await Promise.all([worker(),worker(),worker(),worker()]);
-    if(failed) throw failed;
-   }
+   if(total>WR_MAX_TOTAL) throw new Error("total des fichiers trop volumineux (1 Go maximum)");
+   /* envoi : directement vers Google Drive (rapide), repli par le serveur si impossible : 8 à 95 % */
+   const manifest=await wrUploadAll(rid,prep);
    wrSetProgress(rid,96,"Enregistrement sur le serveur…",true);
    const body=Object.assign({ demandeId:rid, files:manifest }, ed?{ keep:[...ed.keep] }:{}, wrIsPreview()?{ eleveId:AUTH.studentId }:{});
    const j=await api("workUpload",body);
@@ -18840,7 +19139,7 @@ function handleHomeworkActionClick(btn){
     const kept=wrKept(r), sz=kept.reduce((a,f)=>a+(Number(f.size)||0),0)+(WR.pick[r.id]||[]).reduce((a,f)=>a+f.size,0);
     const f=(r.rendu.files||[]).find(x=>x.k===kk);
     if(kept.length+(WR.pick[r.id]||[]).length>=WR_MAX_FILES){ toast("Maximum "+WR_MAX_FILES+" fichiers."); return; }
-    if(f&&sz+(Number(f.size)||0)>WR_MAX_TOTAL){ toast("Total limité à 15 Mo."); return; }
+    if(f&&sz+(Number(f.size)||0)>WR_MAX_TOTAL){ toast("Total limité à 1 Go."); return; }
     ed.keep.add(kk);
    }
    wrRenderStudent();
@@ -20650,7 +20949,7 @@ function loadRead(){
 function saveRead(){ if(!isStu()||isPrev()) return; try{ localStorage.setItem("ed_read_"+AUTH.studentId,JSON.stringify([...H.read].slice(-500))); }catch(e){} }
 const incoming=m=>isStu()?m.dir==="p2s":m.dir==="s2p";
 const isRead=m=>!!m.read||H.read.has(m.id);
-function myMessages(){ ensure(); return isStu()?DATA.messages.filter(m=>m.sid===AUTH.studentId):DATA.messages.filter(m=>!m.pid||!AUTH.pid||String(m.pid)===String(AUTH.pid)); }
+function myMessages(){ ensure(); const base=isStu()?DATA.messages.filter(m=>m.sid===AUTH.studentId):DATA.messages.filter(m=>!m.pid||!AUTH.pid||String(m.pid)===String(AUTH.pid)); return base.filter(m=>!pollParse(m)); }
 /* Professeurs de l'élève : tous ceux qu'il a au moins une fois dans l'emploi du temps (un fil de discussion chacun) */
 function stuProfs(){
  if(!isStu()) return [];
@@ -21001,6 +21300,144 @@ function picker(host,st){
  refresh();
 }
 
+
+/* ───────── Sondages (dans les posts) ─────────
+   Un élève ne peut écrire que ses propres messages : son vote est donc un message technique (« ~poll~idPost~idChoix ») envoyé
+   au professeur, jamais affiché dans la messagerie. Le professeur compte les votes et publie le total dans le post. */
+const POLL_TAG="~poll~", POLL_MAX=6;
+function pollParse(m){
+ if(!m||m.dir!=="s2p"||typeof m.text!=="string"||m.text.indexOf(POLL_TAG)!==0) return null;
+ const a=m.text.slice(POLL_TAG.length).split("~"); if(a.length<2||!a[0]) return null;
+ return {p:a[0],o:(a[1]||"").split(",").filter(Boolean)};
+}
+function pollClosed(p){ const P=p&&p.poll; if(!P) return true; if(P.closed) return true; return !!P.endsAt&&Date.now()>=new Date(P.endsAt).getTime(); }
+function pollTimeLabel(P){
+ if(P.closed) return "Sondage terminé"; if(!P.endsAt) return "";
+ const ms=new Date(P.endsAt).getTime()-Date.now(); if(ms<=0) return "Sondage terminé";
+ const m=Math.ceil(ms/60000); if(m<60) return "Il reste "+m+" min";
+ const h=Math.ceil(m/60); if(h<24) return "Il reste "+h+" h";
+ return "Il reste "+Math.ceil(h/24)+" j";
+}
+function pollAudience(p){ return p.all?(DATA.students||[]).map(s=>s.id):(p.ids||[]); }
+function pollVotes(p){
+ const out={}, valid=new Set((p.poll.opts||[]).map(o=>o.id)), aud=new Set(pollAudience(p));
+ (DATA.messages||[]).forEach(m=>{
+  const v=pollParse(m); if(!v||v.p!==p.id||!aud.has(m.sid)) return;
+  let o=v.o.filter(x=>valid.has(x)); if(!p.poll.multi) o=o.slice(0,1); if(!o.length) return;
+  const cur=out[m.sid]; if(!cur||String(m.at)<String(cur.at)) out[m.sid]={o,at:m.at};   /* un seul vote par élève : le premier compte */
+ });
+ return out;
+}
+function pollVoteCount(p){ return (p&&p.poll)?Object.keys(pollVotes(p)).length:0; }
+function pollLocalKey(p){ return "pollv:"+AUTH.studentId+":"+p.id; }
+function pollMine(p){
+ const v=pollVotes(p)[AUTH.studentId]; if(v) return v;
+ try{ const r=JSON.parse(localStorage.getItem(pollLocalKey(p))||"null"); if(r&&Array.isArray(r.o)&&r.o.length) return r; }catch(e){}
+ return null;
+}
+function pollCompute(p){
+ const v=pollVotes(p), counts={}; p.poll.opts.forEach(o=>{counts[o.id]=0;}); let voters=0;
+ Object.keys(v).forEach(sid=>{ voters++; v[sid].o.forEach(id=>{counts[id]=(counts[id]||0)+1;}); });
+ return {counts,voters,aud:pollAudience(p).length,at:new Date().toISOString()};
+}
+function pollStats(p){
+ if(!isStu()) return pollCompute(p);
+ const t=p.poll.tally||{counts:{},voters:0,aud:0,at:""}, counts=Object.assign({},t.counts||{}); let voters=t.voters||0;
+ const mine=pollMine(p);
+ if(mine&&String(mine.at)>String(t.at||"")){ mine.o.forEach(id=>{counts[id]=(counts[id]||0)+1;}); voters++; }
+ return {counts,voters,aud:t.aud||0};
+}
+/* le professeur republie le total dans le post (visible des élèves) quand il change */
+function pollPublishTallies(){
+ if(isStu()||isPrev()) return;
+ let changed=false;
+ (DATA.posts||[]).forEach(p=>{
+  if(!p.poll) return;
+  const n=pollCompute(p), o=p.poll.tally;
+  if(!o||o.voters!==n.voters||o.aud!==n.aud||JSON.stringify(o.counts)!==JSON.stringify(n.counts)){ p.poll.tally=n; changed=true; }
+ });
+ if(changed){ try{ saveData(); }catch(e){} }
+}
+function pollOptsOf(p){ return (p.poll.opts||[]); }
+function pollHtml(p){
+ const P=p&&p.poll; if(!P) return "";
+ const opts=pollOptsOf(p), multi=!!P.multi, q='<div class="poll-q">'+esc(P.q||"")+'</div>';
+ const hint=multi?"Plusieurs réponses possibles":"Une seule réponse";
+ if(p._preview){
+  return '<div class="poll" data-mode="preview">'+q+opts.map(o=>'<div class="poll-opt poll-static"><span class="poll-lab">'+esc(o.t)+'</span></div>').join("")
+   +'<div class="poll-foot"><span>'+hint+'</span></div></div>';
+ }
+ const closed=pollClosed(p), tl=pollTimeLabel(P), teacher=!isStu();
+ const mine=teacher?null:pollMine(p);
+ if(!teacher&&!mine&&!closed){
+  return '<div class="poll" data-mode="vote" data-id="'+esc(p.id)+'">'+q
+   +opts.map(o=>'<button type="button" class="poll-opt poll-pick" data-poll-pick="'+esc(o.id)+'"><span class="poll-box'+(multi?" sq":"")+'"></span><span class="poll-lab">'+esc(o.t)+'</span></button>').join("")
+   +'<div class="poll-foot">'+(multi?'<button type="button" class="poll-vote" data-poll-act="vote" data-id="'+esc(p.id)+'" disabled>Voter</button>':'')
+   +'<span>'+hint+(tl?" · "+esc(tl):"")+'</span></div></div>';
+ }
+ const st=pollStats(p), total=st.voters||0, mineSet=new Set(mine?mine.o:[]);
+ let who="", tools="";
+ if(teacher){
+  const votes=pollVotes(p), by={}; Object.keys(votes).forEach(sid=>votes[sid].o.forEach(id=>(by[id]||(by[id]=[])).push(stuName(sid))));
+  const none=pollAudience(p).filter(sid=>!votes[sid]&&stuById(sid)).map(stuName);
+  who='<details class="poll-who"><summary>Qui a voté ?</summary>'
+   +opts.map(o=>'<div class="poll-who-row"><strong>'+esc(o.t)+'</strong> <span>'+((by[o.id]||[]).map(esc).join(", ")||"—")+'</span></div>').join("")
+   +'<div class="poll-who-row"><strong>Sans réponse ('+none.length+')</strong> <span>'+(none.map(esc).join(", ")||"—")+'</span></div></details>';
+  tools='<button type="button" class="poll-tool" data-poll-act="'+(closed?"reopen":"close")+'" data-id="'+esc(p.id)+'">'+(closed?"Rouvrir le sondage":"Clôturer le sondage")+'</button>';
+ }
+ const rows=opts.map(o=>{
+  const c=st.counts[o.id]||0, pct=total?Math.round(c*100/total):0, me=mineSet.has(o.id);
+  return '<div class="poll-opt poll-res'+(me?" mine":"")+'"><span class="poll-bar" style="width:'+pct+'%"></span>'
+   +'<span class="poll-lab">'+esc(o.t)+(me?' <b class="poll-chk">✓</b>':'')+'</span><span class="poll-pct">'+pct+' %</span></div>';
+ }).join("");
+ const count=teacher?(total+" / "+(st.aud||0)+" élève"+((st.aud||0)>1?"s":"")+" ont voté"):(total+" vote"+(total>1?"s":""));
+ return '<div class="poll" data-mode="results" data-id="'+esc(p.id)+'">'+q+rows
+  +'<div class="poll-foot"><span>'+count+(tl?" · "+esc(tl):(closed?" · Sondage terminé":""))+'</span>'+tools+'</div>'+who+'</div>';
+}
+async function pollVote(pid,optIds){
+ const p=(DATA.posts||[]).find(x=>x.id===pid); if(!p||!p.poll||!isStu()) return;
+ if(pollClosed(p)){ toast("Ce sondage est terminé."); renderPosts(); return; }
+ if(pollMine(p)){ renderPosts(); return; }
+ const valid=new Set(pollOptsOf(p).map(o=>o.id)); let o=optIds.filter(x=>valid.has(x)); if(!p.poll.multi) o=o.slice(0,1); if(!o.length) return;
+ const m={id:uid("m"),sid:AUTH.studentId,dir:"s2p",text:POLL_TAG+pid+"~"+o.join(","),at:new Date().toISOString(),read:true,bid:"-"};
+ if(p.pid) m.pid=String(p.pid);
+ if(isPrev()){ const P=window.EDPREV; if(P){ (P.msgs||(P.msgs=[])).push(m); } DATA.messages.push(m); renderPosts(); toast("Vote enregistré au nom de l’élève."); return; }
+ document.querySelectorAll('.poll[data-id="'+pid+'"] button').forEach(b=>{b.disabled=true;});
+ try{
+  const j=await api("sendMessage",{message:m});
+  if(!j||!j.ok) throw new Error((j&&j.error)||"erreur");
+  if(j.messageId) m.id=j.messageId;
+  if(j.rev!=null) CLOUD.rev=Number(j.rev)||CLOUD.rev;
+  DATA.messages.push(m);
+  try{ localStorage.setItem(pollLocalKey(p),JSON.stringify({o,at:m.at})); }catch(e){}
+  renderPosts(); toast("Merci, ton vote est enregistré.");
+ }catch(e){ toast("Vote non envoyé : "+(e.message||e)); renderPosts(); }
+}
+/* Composition du sondage dans la fenêtre « Nouveau post » */
+function pollNewId(){ return "o"+Math.random().toString(36).slice(2,6); }
+function pollDraftNew(){ return {q:"",opts:[{id:pollNewId(),t:""},{id:pollNewId(),t:""}],multi:false,dur:3,locked:false}; }
+function pollPreview(){
+ if(!PM.poll) return null;
+ let opts=PM.poll.opts.filter(o=>o.t.trim()).map(o=>({id:o.id,t:o.t.trim()}));
+ while(opts.length<2) opts.push({id:"x"+opts.length,t:"Choix "+(opts.length+1)});
+ return {q:PM.poll.q.trim()||"Ta question…",opts,multi:PM.poll.multi};
+}
+function drawPollComposer(){
+ const host=$("pmPoll"), P=PM.poll; if(!host) return;
+ const btn=document.querySelector("[data-pm-poll]"); if(btn) btn.classList.toggle("on",!!P);
+ if(!P){ host.hidden=true; host.innerHTML=""; return; }
+ host.hidden=false; const lock=P.locked, dis=lock?" disabled":"";
+ host.innerHTML='<div class="pm-poll-head"><strong>Sondage</strong><button type="button" class="pm-poll-x" data-pmpoll="remove">Retirer le sondage</button></div>'
+  +(lock?'<div class="pm-hint">Des élèves ont déjà voté : la question et les choix ne sont plus modifiables.</div>':'')
+  +'<label class="pm-poll-lab" for="pmPollQ">Question</label>'
+  +'<input type="text" id="pmPollQ" maxlength="200" placeholder="Pose ta question…" value="'+esc(P.q)+'"'+dis+'>'
+  +'<label class="pm-poll-lab">Choix de réponse</label>'
+  +'<div class="pm-poll-opts">'+P.opts.map((o,i)=>'<div class="pm-poll-opt"><input type="text" data-poll-opt="'+esc(o.id)+'" maxlength="60" placeholder="Choix '+(i+1)+'" value="'+esc(o.t)+'"'+dis+'>'
+   +((!lock&&P.opts.length>2)?'<button type="button" class="pm-poll-del" data-pmpoll="delopt" data-id="'+esc(o.id)+'" aria-label="Supprimer ce choix">×</button>':'')+'</div>').join("")+'</div>'
+  +((!lock&&P.opts.length<POLL_MAX)?'<button type="button" class="pm-poll-add" data-pmpoll="addopt">＋ Ajouter un choix</button>':'')
+  +'<div class="pm-poll-set"><label class="pm-poll-chk"><input type="checkbox" id="pmPollMulti"'+(P.multi?" checked":"")+dis+'> Autoriser plusieurs réponses</label>'
+  +'<label class="pm-poll-dur">Durée <select id="pmPollDur">'+[[1,"1 jour"],[3,"3 jours"],[7,"7 jours"],[0,"Sans limite"]].map(d=>'<option value="'+d[0]+'"'+(Number(P.dur)===d[0]?" selected":"")+'>'+d[1]+'</option>').join("")+'</select></label></div>';
+}
 /* ───────── Publications ───────── */
 function visiblePosts(){
  ensure();
@@ -21016,17 +21453,18 @@ function postBlock(p,withTools){
   +(withTools?'<span class="post-aud">'+esc(audLabel(p.all,p.ids||[]))+'</span><span class="post-tools">'
    +'<button type="button" class="post-act" data-act="editpost" data-id="'+esc(p.id)+'" title="Modifier" aria-label="Modifier le post">'+ICON_PEN+'</button>'
    +'<button type="button" class="post-act" data-act="delpost" data-id="'+esc(p.id)+'" title="Supprimer" aria-label="Supprimer le post">'+ICON_BIN+'</button></span>':"")
-  +'</div><div class="post-body">'+clean(p.html)+'</div></article>';
+  +'</div>'+(String(p.html||"").replace(/<[^>]*>/g,"").trim()||/<img/i.test(p.html||"")?'<div class="post-body">'+clean(p.html)+'</div>':'')+pollHtml(p)+'</article>';
 }
 function renderPosts(){
  const host=$("homePosts"); if(!host) return;
+ try{ pollPublishTallies(); }catch(e){ console.error(e); }
  const l=visiblePosts();
  host.innerHTML=l.length?l.map(p=>postBlock(p,!isStu())).join(""):
   '<p class="home-empty">'+(isStu()?"Aucune publication pour le moment.":"Aucune publication.<br>Crée un post visible par tes élèves avec « Nouveau post ».")+'</p>';
 }
 
 /* Fenêtre de création / modification */
-const PM={id:null,color:"#c3e9ff",pick:{all:true,ids:new Set()},prev:false,range:null};
+const PM={id:null,color:"#c3e9ff",pick:{all:true,ids:new Set()},prev:false,range:null,poll:null};
 const SWATCHES=["#fde68a","#fecaca","#bbf7d0","#c3e9ff","#e9d5ff","#fed7aa","#99f6e4","#e2e8f0"];
 function openModal(id){ const m=$(id); m.classList.add("open"); m.setAttribute("aria-hidden","false"); }
 function closeModal(id){ const m=$(id); m.classList.remove("open"); m.setAttribute("aria-hidden","true"); }
@@ -21039,7 +21477,7 @@ function setPreview(on){
  $("pmPreviewBtn").textContent=on?"Retour à l’édition":"Aperçu";
  if(on){
   const html=clean($("pmEditor").innerHTML);
-  $("pmPrevBlock").innerHTML=postBlock({color:PM.color,html:html||"<p><em>Le post est vide.</em></p>",author:profName(),createdAt:new Date().toISOString()},false);
+  $("pmPrevBlock").innerHTML=postBlock({color:PM.color,html:html||(PM.poll?"":"<p><em>Le post est vide.</em></p>"),author:profName(),createdAt:new Date().toISOString(),poll:pollPreview(),_preview:true},false);
   $("pmPrevAud").textContent="Visible par : "+audLabel(PM.pick.all,PM.pick.ids);
  }
 }
@@ -21048,20 +21486,30 @@ function openPost(id){
  const p=id?DATA.posts.find(x=>x.id===id):null;
  PM.id=p?p.id:null; PM.color=p?p.color:"#c3e9ff";
  PM.pick={all:p?!!p.all:true,ids:new Set(p?p.ids||[]:[])};
+ PM.poll=(p&&p.poll)?{q:p.poll.q||"",opts:(p.poll.opts||[]).map(o=>({id:o.id,t:o.t})),multi:!!p.poll.multi,dur:p.poll.dur==null?0:p.poll.dur,locked:pollVoteCount(p)>0}:null;
  $("pmTitle").textContent=p?"Modifier le post":"Nouveau post";
  $("pmEditor").innerHTML=p?clean(p.html):"";
- drawSwatches(); picker($("pmPick"),PM.pick); setPreview(false); openModal("postModal");
+ drawSwatches(); picker($("pmPick"),PM.pick); drawPollComposer(); setPreview(false); openModal("postModal");
  setTimeout(()=>$("pmEditor").focus(),30);
 }
 function savePost(){
  if(pmUploads>0||$("pmEditor").querySelector(".pm-upl")){ toast("Patiente : l’envoi d’une image est en cours."); if(PM.prev) setPreview(false); return; }
- const html=pmStripData(clean($("pmEditor").innerHTML)), hasContent=$("pmEditor").textContent.trim()||/<img/i.test(html);
+ const html=pmStripData(clean($("pmEditor").innerHTML)), hasContent=$("pmEditor").textContent.trim()||/<img/i.test(html)||!!PM.poll;
+ let pollOut=null;
+ if(PM.poll){
+  const q=PM.poll.q.trim(), opts=PM.poll.opts.map(o=>({id:o.id,t:o.t.trim()})).filter(o=>o.t);
+  if(!q){ toast("Écris la question du sondage."); if(PM.prev) setPreview(false); return; }
+  if(opts.length<2){ toast("Ajoute au moins 2 choix de réponse au sondage."); if(PM.prev) setPreview(false); return; }
+  const old=PM.id&&(DATA.posts.find(x=>x.id===PM.id)||{}).poll||null, dur=Number(PM.poll.dur)||0;
+  const sameDur=old&&Number(old.dur||0)===dur;
+  pollOut={q,opts,multi:!!PM.poll.multi,dur,endsAt:sameDur?(old.endsAt||""):(dur?new Date(Date.now()+dur*864e5).toISOString():""),closed:sameDur?!!old.closed:false,tally:old?old.tally||null:null};
+ }
  if(!hasContent){ toast("Écris un texte avant de valider."); if(PM.prev) setPreview(false); return; }
  if(!PM.pick.all&&!PM.pick.ids.size){ toast("Choisis au moins un élève."); if(PM.prev) setPreview(false); return; }
  ensure(); const now=new Date().toISOString(), ids=[...PM.pick.ids];
  const p=PM.id?DATA.posts.find(x=>x.id===PM.id):null;
- if(p){ Object.assign(p,{html,color:PM.color,all:PM.pick.all,ids,updatedAt:now}); }
- else DATA.posts.push({id:uid("post"),html,color:PM.color,all:PM.pick.all,ids,createdAt:now,author:profName()});
+ if(p){ Object.assign(p,{html,color:PM.color,all:PM.pick.all,ids,updatedAt:now,poll:pollOut}); if(!p.pid&&PID()) p.pid=PID(); }
+ else DATA.posts.push({id:uid("post"),html,color:PM.color,all:PM.pick.all,ids,createdAt:now,author:profName(),pid:PID(),poll:pollOut});
  saveData(); closeModal("postModal"); renderHome(); toast("Post publié.");
 }
 /* ── Images dans les posts : réduites par le navigateur, enregistrées dans Google Drive (comme les images des quiz) ; seul l'identifiant est stocké dans le post ── */
@@ -21728,6 +22176,52 @@ document.addEventListener("selectionchange",()=>{
  if(s&&s.rangeCount&&ed&&ed.contains(s.anchorNode)) PM.range=s.getRangeAt(0).cloneRange();
 });
 $("pmPreviewBtn").addEventListener("click",()=>setPreview(!PM.prev));
+/* Sondage : bouton de la barre d'outils + composition */
+pm.addEventListener("mousedown",e=>{ if(e.target.closest("[data-pm-poll]")) e.preventDefault(); });
+pm.addEventListener("click",e=>{
+ if(e.target.closest("[data-pm-poll]")){
+  if(!PM.poll){ PM.poll=pollDraftNew(); drawPollComposer(); }
+  const q=$("pmPollQ"); if(q){ q.scrollIntoView({block:"nearest"}); q.focus(); }
+  return;
+ }
+ const a=e.target.closest("[data-pmpoll]"); if(!a||!PM.poll) return;
+ const act=a.dataset.pmpoll;
+ if(act==="addopt"){ if(PM.poll.opts.length<POLL_MAX){ PM.poll.opts.push({id:pollNewId(),t:""}); drawPollComposer(); const l=$("pmPoll").querySelectorAll("[data-poll-opt]"); if(l.length) l[l.length-1].focus(); } return; }
+ if(act==="delopt"){ if(PM.poll.opts.length>2){ PM.poll.opts=PM.poll.opts.filter(o=>o.id!==a.dataset.id); drawPollComposer(); } return; }
+ if(act==="remove"){
+  const doRemove=()=>{ PM.poll=null; drawPollComposer(); };
+  if(PM.poll.locked) askConfirm("Retirer le sondage ?",{title:"Retirer le sondage",detail:"Les votes déjà enregistrés seront perdus.",ok:"Retirer",danger:true}).then(yes=>{ if(yes) doRemove(); });
+  else doRemove();
+ }
+});
+pm.addEventListener("input",e=>{
+ if(!PM.poll) return;
+ if(e.target.id==="pmPollQ"){ PM.poll.q=e.target.value; return; }
+ const oi=e.target.closest&&e.target.closest("[data-poll-opt]");
+ if(oi){ const o=PM.poll.opts.find(x=>x.id===oi.dataset.pollOpt); if(o) o.t=oi.value; }
+});
+pm.addEventListener("change",e=>{
+ if(!PM.poll) return;
+ if(e.target.id==="pmPollMulti") PM.poll.multi=!!e.target.checked;
+ if(e.target.id==="pmPollDur") PM.poll.dur=Number(e.target.value)||0;
+});
+/* Sondage affiché dans un post : voter / clôturer / rouvrir */
+$("homeView").addEventListener("click",e=>{
+ const pick=e.target.closest("[data-poll-pick]");
+ if(pick){
+  const box=pick.closest(".poll"); if(!box||box.dataset.mode!=="vote") return;
+  const p=(DATA.posts||[]).find(x=>x.id===box.dataset.id); if(!p||!p.poll) return;
+  if(p.poll.multi){ pick.classList.toggle("sel"); const b=box.querySelector('[data-poll-act="vote"]'); if(b) b.disabled=!box.querySelector(".poll-pick.sel"); }
+  else pollVote(p.id,[pick.dataset.pollPick]);
+  return;
+ }
+ const act=e.target.closest("[data-poll-act]"); if(!act) return;
+ const p=(DATA.posts||[]).find(x=>x.id===act.dataset.id); if(!p||!p.poll) return;
+ const kind=act.dataset.pollAct;
+ if(kind==="vote"){ const box=act.closest(".poll"); pollVote(p.id,[...box.querySelectorAll(".poll-pick.sel")].map(b=>b.dataset.pollPick)); }
+ else if(kind==="close"&&!isStu()){ p.poll.closed=true; saveData(); renderPosts(); toast("Sondage clôturé."); }
+ else if(kind==="reopen"&&!isStu()){ p.poll.closed=false; p.poll.endsAt=""; p.poll.dur=0; saveData(); renderPosts(); toast("Sondage rouvert (sans limite de durée)."); }
+});
 $("pmOk").addEventListener("click",savePost);
 
 /* Fenêtre « nouveau message » */
@@ -22442,6 +22936,11 @@ document.addEventListener("click",async ev=>{
  window.edOwnEvt=e=>!lim()||(!e.evt&&!!e.profId&&String(e.profId)===String(AUTH.pid));
  window.edHwOk=(t,sub)=>{ if(!lim()) return true; if(isSoloId(t)) return okStu(String(t).slice(SOLO_PFX.length),sub); return okClass(t,sub); };
  window.edHwDenied=d=>{ if(!lim()) return false;
+  if(d.offSchedule){
+   const okT=isSoloId(d.classId) ? window.edOkStu(String(d.classId).slice(SOLO_PFX.length),null) : window.edOkCls(d.classId,null);
+   if(!okT){ alert("Vous ne pouvez donner un devoir qu'à une classe, un groupe ou un élève que vous avez dans votre emploi du temps."); return true; }
+   return false;
+  }
   if(!window.edHwOk(d.classId,d.subject)){ alert("Vous ne pouvez donner un devoir qu'à une classe, un groupe ou un élève que vous avez dans votre emploi du temps, et dans une matière que vous y enseignez."); return true; }
   if(isSoloId(d.classId)) return false;
   if(!homeworkLessonDates(d.classId,d.subject).has(d.dateISO)){ alert("Vous ne pouvez donner un devoir à une classe ou un groupe que les jours où vous avez cours avec elle, dans la matière concernée (seul un devoir pour un élève seul peut être mis n'importe quel jour)."); return true; }
