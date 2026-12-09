@@ -339,7 +339,7 @@ body.student-mode #onlineTestsView{ display:none !important }
 img.ot-img.is-broken{ min-height:40px; padding:8px; border:1px dashed #cbd5e1; font-size:12px; color:#64748b }
 .ot-q-imgrow{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:4px }
 .ot-q-imgrow label{ margin:0 !important }
-img.ot-img{ display:block; max-width:100%; max-height:320px; object-fit:contain; border-radius:12px; margin:8px 0; cursor:zoom-in; background:#f8fafc }
+img.ot-img{ display:block; max-width:100%; max-height:320px; object-fit:contain; border-radius:12px; margin:8px 0; cursor:default; background:#f8fafc }
 img.ot-img.ot-img-choice{ max-height:160px; margin:6px 0 0 }
 .online-choice-row{ grid-template-columns:28px minmax(0,1fr) auto auto auto !important }
 
@@ -1807,7 +1807,7 @@ body.student-mode #homeNewPost{display:none}
 .post-body{font-size:15px;line-height:1.55}
 .post-body p{margin:0 0 .6em}
 .post-body img{max-width:100%;height:auto;border-radius:10px;display:block;margin:8px 0}
-.post-body img.post-img{cursor:zoom-in}
+.post-body img.post-img{cursor:default}
 #pmEditor img{max-width:100%;height:auto;border-radius:8px;cursor:pointer}
 .pm-upl{display:inline-flex;flex-direction:column;gap:4px;min-width:210px;padding:8px 10px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;font-size:12.5px;color:#1e3a5f;user-select:none;vertical-align:middle}
 .pm-upl-track{display:block;height:8px;border-radius:99px;background:#dbeafe;overflow:hidden}
@@ -2687,8 +2687,8 @@ html.scroll-locked{ overflow:hidden !important }
 .online-choice-row .online-choice-input{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default }
 .online-choice-row{ cursor:pointer }
 .online-choice-marker{ cursor:pointer }
-.ot-img,.post-body img.post-img{ cursor:zoom-in }
-.otfit-q img.ot-img,.otfit-fig img.ot-img,.otfit-choice-body img.ot-img{ cursor:default }
+img.ot-img,.post-body img.post-img{ cursor:default !important; pointer-events:none; -webkit-user-drag:none; -webkit-touch-callout:none }
+#pmEditor img{ pointer-events:auto }
 </style>
 <style id="patch-noback-progress">
 .ot-noback-badge,.online-preview-meta span.ot-noback-badge,.homework-quiz-badges span.ot-noback-badge{ background:#fee2e2 !important; color:#b91c1c !important; border:1px solid #fecaca !important; font-weight:700 }
@@ -2698,6 +2698,25 @@ html.scroll-locked{ overflow:hidden !important }
 .ot-done-txt{ font-size:12.5px; font-weight:700; color:#475569; white-space:nowrap }
 .online-preview-actions>span:empty,.homework-quiz-actions>span:empty{ flex:1 }
 @media (max-width:520px){ .ot-done-prog{ flex-direction:column; align-items:stretch; gap:4px } .ot-done-txt{ text-align:right } }
+</style>
+<style id="patch-nav-confirm">
+.ot-nav-btn,.btn.ot-nav-btn{ width:48px; height:48px; min-width:48px; min-height:48px !important; padding:0 !important; border-radius:50% !important; display:inline-flex; align-items:center; justify-content:center; line-height:0; flex:none; box-sizing:border-box }
+.ot-nav-btn svg{ display:block; width:22px; height:22px; flex:none }
+.btn.ot-nav-btn:not(.btn-primary){ background:#fff; color:#0071b8; border:1.5px solid #4db5f5 }
+.btn.ot-nav-btn:not(.btn-primary):hover:not([disabled]){ background:#eef9ff }
+.btn.ot-nav-btn.btn-primary{ color:#fff }
+.btn.ot-nav-btn[disabled]{ opacity:.35; cursor:not-allowed }
+.otc-ov{ position:fixed; inset:0; z-index:5000; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(15,23,42,.5) }
+.otc-card{ width:min(92vw,380px); background:#fff; border-radius:16px; padding:20px 18px 16px; box-shadow:0 20px 44px rgba(0,0,0,.3) }
+.otc-card p{ margin:0 0 16px; font-size:16px; line-height:1.4; color:#0f172a; font-weight:600 }
+.otc-act{ display:flex; gap:10px; justify-content:flex-end }
+.otc-act .btn{ min-height:44px; padding:8px 16px; border-radius:12px }
+</style>
+<style id="patch-guard">
+.otg-act{ display:flex; flex-direction:column; gap:8px }
+.otg-act .btn{ width:100%; min-height:46px; border-radius:12px; font-weight:600 }
+.otg-act .btn-quit{ background:#fff; color:#b91c1c; border:1.5px solid #fecaca }
+.otg-act .btn-quit:hover{ background:#fef2f2 }
 </style>
 </head>
 <body class="auth-pending">
@@ -13033,6 +13052,20 @@ function otAnsDone(q,a){
  }
  return String(a).trim()!=="";
 }
+const OT_ARROW_R='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>';
+const OT_ARROW_L='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>';
+/* Confirmation avant de passer une question sans réponse */
+function otAskSkip(onYes){
+ const ov=document.createElement("div"); ov.className="otc-ov";
+ ov.innerHTML='<div class="otc-card" role="alertdialog" aria-modal="true"><p>Vous n’avez pas répondu à cette question. Passer quand même à la suivante ?</p><div class="otc-act"><button type="button" class="btn" data-o="no">Rester ici</button><button type="button" class="btn btn-primary" data-o="yes">Passer</button></div></div>';
+ document.body.appendChild(ov);
+ ov.addEventListener("click",e=>{
+  const bt=e.target.closest&&e.target.closest("button[data-o]");
+  if(bt){ ov.remove(); if(bt.dataset.o==="yes") onYes(); }
+  else if(e.target===ov) ov.remove();
+ });
+ try{ ov.querySelector('[data-o="no"]').focus(); }catch(_){}
+}
 function otDoneBarHtml(pfx){ return `<div class="ot-done-prog"><div class="ot-done-track"><div class="ot-done-bar" id="${pfx}DoneBar"></div></div><span class="ot-done-txt" id="${pfx}DoneTxt"></span></div>`; }
 function otDoneBarSet(pfx,done,total){
  const b=document.getElementById(pfx+"DoneBar"), t=document.getElementById(pfx+"DoneTxt");
@@ -14178,10 +14211,10 @@ function renderOnlinePreviewForm(){
      ${renderOnlinePreviewQuestionInput(question)}
     </section>
     <div class="online-preview-actions">
-     ${test.options?.noBack ? `<span></span>` : `<button type="button" class="btn" id="onlinePreviewPrevBtn" ${index===0 ? "disabled" : ""}>←</button>`}
+     ${test.options?.noBack ? `<span></span>` : `<button type="button" class="btn ot-nav-btn" id="onlinePreviewPrevBtn" aria-label="Question précédente" title="Question précédente" ${index===0 ? "disabled" : ""}>${OT_ARROW_L}</button>`}
      ${isLast
       ? `<button type="submit" class="btn btn-primary" id="onlinePreviewSubmitBtn">Rendre le test</button>`
-      : `<button type="button" class="btn btn-primary" id="onlinePreviewNextBtn">→</button>`}
+      : `<button type="button" class="btn btn-primary ot-nav-btn" id="onlinePreviewNextBtn" aria-label="Question suivante" title="Question suivante">${OT_ARROW_R}</button>`}
     </div>
    </form>
   </div>
@@ -14196,10 +14229,18 @@ function renderOnlinePreviewForm(){
  });
  document.getElementById("onlinePreviewNextBtn")?.addEventListener("click",()=>{
   saveCurrentOnlinePreviewAnswer();
-  if(ONLINE_TEST_PREVIEW_STATE.currentQuestionIndex<ONLINE_TEST_PREVIEW_STATE.questions.length-1){
-   ONLINE_TEST_PREVIEW_STATE.currentQuestionIndex += 1;
-   renderOnlinePreviewForm();
+  const _go=()=>{
+   if(ONLINE_TEST_PREVIEW_STATE.currentQuestionIndex<ONLINE_TEST_PREVIEW_STATE.questions.length-1){
+    ONLINE_TEST_PREVIEW_STATE.currentQuestionIndex += 1;
+    renderOnlinePreviewForm();
+   }
+  };
+  const _cq=getOnlinePreviewCurrentQuestion();
+  if(_cq && !otAnsDone(_cq,ONLINE_TEST_PREVIEW_STATE.answers[_cq.id])){
+   otAskSkip(()=>{ (ONLINE_TEST_PREVIEW_STATE.passed=ONLINE_TEST_PREVIEW_STATE.passed||{})[_cq.id]=1; _go(); });
+   return;
   }
+  _go();
  });
  document.getElementById("onlineTestPreviewForm")?.addEventListener("submit",e=>{
   e.preventDefault();
@@ -14210,7 +14251,7 @@ function renderOnlinePreviewForm(){
   if(ONLINE_TEST_PREVIEW_STATE.submitted) return;
   saveCurrentOnlinePreviewAnswer();
   const qs=ONLINE_TEST_PREVIEW_STATE.questions||[];
-  otDoneBarSet("onlinePreview",qs.filter(q=>otAnsDone(q,ONLINE_TEST_PREVIEW_STATE.answers[q.id])).length,qs.length);
+  otDoneBarSet("onlinePreview",qs.filter(q=>otAnsDone(q,ONLINE_TEST_PREVIEW_STATE.answers[q.id])||(ONLINE_TEST_PREVIEW_STATE.passed||{})[q.id]).length,qs.length);
  };
  const _f=document.getElementById("onlineTestPreviewForm");
  _f?.addEventListener("input",_updDone); _f?.addEventListener("change",_updDone);
@@ -14220,6 +14261,7 @@ function renderOnlinePreviewForm(){
 function startOnlinePreviewSession(){
  const test=ONLINE_TEST_PREVIEW_STATE.test;
  ONLINE_TEST_PREVIEW_STATE.answers={};
+ ONLINE_TEST_PREVIEW_STATE.passed={};
  ONLINE_TEST_PREVIEW_STATE.currentQuestionIndex=0;
  ONLINE_TEST_PREVIEW_STATE.remainingSeconds=test?.options?.timed ? Number(test.options.timeLimitSeconds)||0 : null;
  ONLINE_TEST_PREVIEW_STATE.totalDurationSeconds=test?.options?.timed ? Number(test.options.timeLimitSeconds)||0 : null;
@@ -16842,6 +16884,7 @@ async function finishHomeworkQuiz(reason){
  function startHomeworkQuiz(){
   if(!HOMEWORK_STATE.quiz) return;
   HOMEWORK_STATE.quiz.answers={};
+  HOMEWORK_STATE.quiz.passed={};
   HOMEWORK_STATE.quiz.currentIndex=0;
   HOMEWORK_STATE.quiz.remainingSeconds=HOMEWORK_STATE.quiz.test.options?.timed ? Number(HOMEWORK_STATE.quiz.test.options.timeLimitSeconds)||0 : null;
   HOMEWORK_STATE.quiz.totalSeconds=HOMEWORK_STATE.quiz.remainingSeconds;
@@ -16850,6 +16893,7 @@ async function finishHomeworkQuiz(reason){
    if(d && d.answers && typeof d.answers==="object"){
     HOMEWORK_STATE.quiz.answers=d.answers;
     HOMEWORK_STATE.quiz.currentIndex=Math.max(0,Math.min(Number(d.index)||0,HOMEWORK_STATE.quiz.questions.length-1));
+    for(let _i=0;_i<HOMEWORK_STATE.quiz.currentIndex;_i++){ const _qq=HOMEWORK_STATE.quiz.questions[_i]; if(_qq) HOMEWORK_STATE.quiz.passed[_qq.id]=1; }   /* questions déjà dépassées avant la reprise */
     /* test chronométré : le temps a continué de s'écouler pendant la fermeture */
     if(HOMEWORK_STATE.quiz.remainingSeconds>0 && d.deadline) HOMEWORK_STATE.quiz.remainingSeconds=Math.max(1,Math.round((d.deadline-Date.now())/1000));
    }
@@ -16928,8 +16972,8 @@ async function finishHomeworkQuiz(reason){
     <div class="online-preview-prompt">${escHtml(question.prompt||"").replace(/\n/g,"<br>")}</div>${otImgTag(question.img,"",question.imgW)}
     ${renderHomeworkQuizInput(question)}
     <div class="homework-quiz-actions">
-     ${quiz.test?.options?.noBack ? `<span></span>` : `<button type="button" class="btn" data-hw-action="quiz-prev" ${(quiz.currentIndex===0||hwQuizPerQuestion(quiz)) ? "disabled" : ""}>←</button>`}
-     ${isLast ? `<button type="button" class="btn btn-primary" data-hw-action="quiz-submit">Rendre</button>` : `<button type="button" class="btn btn-primary" data-hw-action="quiz-next">→</button>`}
+     ${quiz.test?.options?.noBack ? `<span></span>` : `<button type="button" class="btn ot-nav-btn" data-hw-action="quiz-prev" aria-label="Question précédente" title="Question précédente" ${(quiz.currentIndex===0||hwQuizPerQuestion(quiz)) ? "disabled" : ""}>${OT_ARROW_L}</button>`}
+     ${isLast ? `<button type="button" class="btn btn-primary" data-hw-action="quiz-submit">Rendre</button>` : `<button type="button" class="btn btn-primary ot-nav-btn" data-hw-action="quiz-next" aria-label="Question suivante" title="Question suivante">${OT_ARROW_R}</button>`}
     </div>
    </div>
   `;
@@ -16944,7 +16988,7 @@ async function finishHomeworkQuiz(reason){
   const quiz=HOMEWORK_STATE.quiz; if(!quiz||quiz.submitted) return;
   saveHomeworkCurrentAnswer();
   const qs=quiz.questions||[];
-  otDoneBarSet("homeworkQuiz",qs.filter(q=>otAnsDone(q,quiz.answers[q.id])).length,qs.length);
+  otDoneBarSet("homeworkQuiz",qs.filter(q=>otAnsDone(q,quiz.answers[q.id])||(quiz.passed||{})[q.id]).length,qs.length);
  }
  /* Temps imparti par question (uniquement si le test n'a pas de temps global) : à la fin, passage automatique à la suivante */
  function hwQStartTimer(){
@@ -16962,6 +17006,7 @@ async function finishHomeworkQuiz(reason){
    if(quiz.qRemaining<=0){
     clearInterval(quiz.qTimerId); quiz.qTimerId=null;
     saveHomeworkCurrentAnswer();
+    { const _cq=quiz.questions[quiz.currentIndex]; if(_cq) (quiz.passed=quiz.passed||{})[_cq.id]=1; }   /* temps écoulé : la question compte comme passée */
     if(quiz.currentIndex>=quiz.questions.length-1) finishHomeworkQuiz("timeout");
     else { quiz.currentIndex+=1; renderHomeworkQuizQuestion(); }
    }
@@ -18292,10 +18337,19 @@ function handleHomeworkActionClick(btn){
   }
   if(action==="quiz-next"){
    saveHomeworkCurrentAnswer();
-   if(HOMEWORK_STATE.quiz && HOMEWORK_STATE.quiz.currentIndex<HOMEWORK_STATE.quiz.questions.length-1){
-    HOMEWORK_STATE.quiz.currentIndex += 1;
-    renderHomeworkQuizQuestion();
+   const _q=HOMEWORK_STATE.quiz, _cq=getCurrentHomeworkQuizQuestion();
+   const _go=()=>{
+    if(HOMEWORK_STATE.quiz===_q && _q.currentIndex<_q.questions.length-1){
+     _q.currentIndex += 1;
+     renderHomeworkQuizQuestion();
+     hwDraftSave();
+    }
+   };
+   if(_q && _cq && !otAnsDone(_cq,_q.answers[_cq.id])){
+    otAskSkip(()=>{ (_q.passed=_q.passed||{})[_cq.id]=1; _go(); });
+    return;
    }
+   _go();
    return;
   }
   if(action==="quiz-submit"){ finishHomeworkQuiz("submitted"); return; }
@@ -23667,30 +23721,7 @@ body:not(.student-mode) #homeworkView .hw-subtabs ~ .card{ margin-top:0; border-
 <script id="patch-mobile-modal-js">
 (function(){
  "use strict";
- /* === 1) Clic sur une image (test ou publication) : nouvel onglet === */
- function imgUrl(im){
-  var id=im.dataset.id; if(!id) return "";
-  var e=encodeURIComponent(id);
-  if(im.dataset.fb==="1") return "https://drive.google.com/thumbnail?id="+e+"&sz=w2000";
-  if(im.dataset.fb==="2") return "https://drive.google.com/uc?export=view&id="+e;
-  return "https://lh3.googleusercontent.com/d/"+e+"=w2000";
- }
- function openNewTab(url){
-  try{
-   var a=document.createElement("a");
-   a.href=url; a.target="_blank"; a.rel="noopener noreferrer"; a.style.display="none";
-   document.body.appendChild(a); a.click(); a.remove();
-  }catch(_){ try{ window.open(url,"_blank"); }catch(__){} }
- }
- document.addEventListener("click",function(e){
-  var im=e.target&&e.target.closest&&e.target.closest("img.ot-img,.post-body img.post-img");
-  if(!im||!im.dataset||!im.dataset.id) return;
-  if(im.closest("#pmEditor,.otfit-fig,.otfit-q,.otfit-choice-body,.ot-imgwrap")) return;
-  var u=imgUrl(im); if(!u) return;
-  e.preventDefault(); e.stopPropagation();   /* évite aussi de cocher la réponse si l'image est dans une proposition */
-  openNewTab(u);
- },true);
-
+ /* Images : zone non cliquable (aucune action). */
  /* === 2) Fenêtre pop-up ouverte : on bloque le défilement de la page derrière === */
  var SEL=".modal,.otfit-ov,.sd-overlay,.wr-ov,.hwv-ov,.ad-ov,#loginOverlay";
  var locked=false, savedY=0, raf=0;
@@ -23763,6 +23794,150 @@ body:not(.student-mode) #homeworkView .hw-subtabs ~ .card{ margin-top:0; border-
  var fitT=0;
  function startFit(){ new MutationObserver(function(){ clearTimeout(fitT); fitT=setTimeout(scheduleFit,200); }).observe(document.body,{subtree:true,childList:true}); scheduleFit(); }
  if(document.body) startFit(); else document.addEventListener("DOMContentLoaded",startFit);
+})();
+</script>
+
+<script id="patch-guard-js">
+(function(){
+ "use strict";
+ var $=function(id){ return document.getElementById(id); };
+ var strip=function(k,v){ return (k==="id"||k==="choiceIds")?undefined:v; };
+
+ /* ---------- signatures (détection des modifications non enregistrées) ---------- */
+ function formSig(root,skipSel){
+  if(!root) return "";
+  var out=[], els=root.querySelectorAll("input,select,textarea");
+  for(var i=0;i<els.length;i++){
+   var el=els[i];
+   if(skipSel && el.closest(skipSel)) continue;
+   if(el.type==="file"||el.type==="button"||el.type==="submit") continue;
+   out.push((el.id||el.name||i)+"="+((el.type==="checkbox"||el.type==="radio")?(el.checked?1:0):el.value));
+  }
+  return out.join("|");
+ }
+ function isBlankQ(q){
+  if(!q) return true;
+  if(String(q.prompt||"").trim()||q.img) return false;
+  if((q.choices||[]).some(function(c){ return String(c.text||"").trim()||c.img||c.correct; })) return false;
+  if((q.expectedAnswers||[]).length) return false;
+  if((q.segments||[]).some(function(sg){ return sg.type==="blank" ? (sg.answers||[]).length : String(sg.text||"").trim(); })) return false;
+  return true;
+ }
+ function questionsSig(){
+  try{
+   var D=ONLINE_TEST_DRAFT, qs=(D.questions||[]).slice();
+   var builderOpen=$("onlineTestBuilderModal")&&$("onlineTestBuilderModal").classList.contains("open");
+   if(builderOpen && D.openId){
+    var i=qs.findIndex(function(q){ return q.id===D.openId; });
+    if(i>=0){ var live=readOpenQuestionFromForm(); if(live) qs[i]=live; }
+   }
+   return JSON.stringify(qs.filter(function(q){ return !isBlankQ(q); }),strip);
+  }catch(_){ return ""; }
+ }
+ function flowSig(){ return formSig($("onlineTestSetupForm"))+"##"+questionsSig(); }
+ function basicSig(){
+  var rows="";
+  try{ rows=JSON.stringify(BASIC_TEST.rows,strip); }catch(_){}
+  return formSig($("onlineBasicForm"),"#onlineBasicRows")+"##"+rows;
+ }
+
+ /* ---------- bases de comparaison, prises à l'ouverture ---------- */
+ var flowBase=null, basicBase=null;
+ var isOpen=function(id){ var m=$(id); return !!(m&&m.classList.contains("open")); };
+ function syncBases(){
+  var flowOpen=isOpen("onlineTestSetupModal")||isOpen("onlineTestBuilderModal");
+  if(!flowOpen) flowBase=null; else if(flowBase===null) flowBase=flowSig();
+  var bo=isOpen("onlineBasicTestModal");
+  if(!bo) basicBase=null; else if(basicBase===null) basicBase=basicSig();
+ }
+ function watch(){
+  var mo=new MutationObserver(function(){ syncBases(); });
+  ["onlineTestSetupModal","onlineTestBuilderModal","onlineBasicTestModal"].forEach(function(id){
+   var m=$(id); if(m) mo.observe(m,{attributes:true,attributeFilter:["class"]});
+  });
+  syncBases();
+ }
+ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",watch); else watch();
+
+ function dirty(kind){
+  try{
+   if(kind==="basic") return isOpen("onlineBasicTestModal") && basicBase!==null && basicSig()!==basicBase;
+   if(kind==="setup") return isOpen("onlineTestSetupModal") && flowBase!==null && flowSig()!==flowBase;
+   if(kind==="builder") return isOpen("onlineTestBuilderModal") && flowBase!==null && flowSig()!==flowBase;
+  }catch(_){}
+  return false;
+ }
+
+ /* ---------- boîte de dialogue ---------- */
+ function ask(kind){
+  if(document.querySelector(".otg-ov")) return;
+  var canSave=true;
+  if(kind==="setup"){
+   canSave=!!(ONLINE_TEST_DRAFT.editingTestId && (ONLINE_TEST_DRAFT.questions||[]).length);   /* test déjà existant : on peut enregistrer d'ici */
+  }
+  var ov=document.createElement("div"); ov.className="otc-ov otg-ov";
+  ov.innerHTML='<div class="otc-card" role="alertdialog" aria-modal="true"><p>'+
+   (canSave?'Vous avez des modifications non enregistrées. Voulez-vous les enregistrer avant de quitter ?':'Ce test n’est pas encore enregistré. Quitter sans l’enregistrer ?')+
+   '</p><div class="otg-act">'+
+   (canSave?'<button type="button" class="btn btn-primary" data-o="save">Enregistrer</button>':'')+
+   '<button type="button" class="btn btn-quit" data-o="quit">Quitter sans enregistrer</button>'+
+   '<button type="button" class="btn" data-o="stay">Continuer l’édition</button></div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener("click",function(e){
+   var b=e.target.closest&&e.target.closest("button[data-o]");
+   if(!b){ if(e.target===ov) ov.remove(); return; }
+   ov.remove();
+   var o=b.dataset.o;
+   if(o==="stay") return;
+   if(o==="quit"){ discard(kind); return; }
+   if(o==="save") save(kind);
+  });
+  try{ ov.querySelector('[data-o="stay"]').focus(); }catch(_){}
+ }
+ function discard(kind){
+  if(kind==="basic") closeBasicOnlineTest();
+  else if(kind==="setup") closeOnlineTestSetupModal();
+  else closeOnlineTestBuilderModal();
+ }
+ function save(kind){
+  if(kind==="basic"){ var f=$("onlineBasicForm"); if(f.requestSubmit) f.requestSubmit(); else $("onlineBasicForm").querySelector('button[type="submit"]').click(); return; }
+  if(kind==="setup"){
+   var sf=$("onlineTestSetupForm");
+   if(sf.requestSubmit) sf.requestSubmit(); else sf.querySelector('button[type="submit"]').click();   /* valide les paramètres puis ouvre l'étape des questions */
+   if(isOpen("onlineTestBuilderModal")) $("onlineBuilderSaveBtn").click();
+   return;
+  }
+  $("onlineBuilderSaveBtn").click();
+ }
+
+ /* ---------- interception de la fermeture ---------- */
+ document.addEventListener("click",function(e){
+  var t=e.target; if(!t||!t.closest) return;
+  var kind=null;
+  var btn=t.closest("#onlineTestSetupClose,#onlineTestSetupCancel,#onlineTestBuilderClose,#onlineBasicClose,#onlineBasicCancel");
+  if(btn){ kind=btn.id.indexOf("onlineBasic")===0?"basic":(btn.id.indexOf("onlineTestSetup")===0?"setup":"builder"); }
+  else if(t.id==="onlineTestSetupModal") kind="setup";
+  else if(t.id==="onlineTestBuilderModal") kind="builder";
+  if(!kind||!dirty(kind)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  ask(kind);
+ },true);
+
+ document.addEventListener("keydown",function(e){
+  if(e.key!=="Escape") return;
+  if(document.querySelector(".otg-ov")) return;
+  var open=[].slice.call(document.querySelectorAll(".modal.open")).sort(function(a,b){ return (parseInt(b.style.zIndex)||50)-(parseInt(a.style.zIndex)||50); })[0];
+  if(!open) return;
+  var kind=open.id==="onlineTestBuilderModal"?"builder":open.id==="onlineTestSetupModal"?"setup":open.id==="onlineBasicTestModal"?"basic":null;
+  if(!kind||!dirty(kind)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  ask(kind);
+ },true);
+
+ /* fermeture de l'onglet / retour navigateur */
+ window.addEventListener("beforeunload",function(e){
+  if(dirty("builder")||dirty("setup")||dirty("basic")){ e.preventDefault(); e.returnValue=""; return ""; }
+ });
 })();
 </script>
 </body>
