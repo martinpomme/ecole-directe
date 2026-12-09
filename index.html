@@ -2659,6 +2659,46 @@ button.poll-opt.sel{ background:#dbeafe; border-color:#0080d0 }
 .poll-who summary{ cursor:pointer; font-weight:700 }
 .poll-who-row{ margin-top:6px; line-height:1.4 }
 </style>
+
+<style id="patch-mobile-modal">
+/* ── Mobile : jamais plus large que l'écran (la barre bleue épouse la largeur du téléphone) ── */
+html{ -webkit-text-size-adjust:100% }
+@media (max-width:900px){
+ html,body{ max-width:100%; overflow-x:clip }
+ header{ width:100%; max-width:100%; box-sizing:border-box; overflow:hidden; padding-left:calc(10px + env(safe-area-inset-left,0px)); padding-right:calc(10px + env(safe-area-inset-right,0px)) }
+ header>*{ min-width:0 }
+ header .brand{ min-width:0; max-width:100% }
+ header .brand h1, header h1{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+ header .header-actions{ flex:0 0 auto; max-width:60%; flex-wrap:nowrap }
+ .container,.view,.card,.card-body,.card-header,.panel,.split>*,.split-student>*{ max-width:100%; min-width:0 }
+ .card-header{ flex-wrap:wrap }
+ .card-header>*,.hdr-left,.hdr-left>*{ min-width:0; max-width:100% }
+ .subtabs,.period-tabs,.carnet-sub{ max-width:100%; flex-wrap:wrap }
+ .card img,.card video,.card canvas,.modal img{ max-width:100% }
+ .card-body pre,.card-body textarea,.card-body input:not([type=checkbox]):not([type=radio]),.card-body select{ max-width:100% }
+}
+/* ── Fenêtre ouverte : la page derrière ne bouge plus ── */
+body.scroll-locked{ position:fixed !important; left:0; right:0; width:100%; overflow:hidden !important }
+html.scroll-locked{ overflow:hidden !important }
+.modal,.modal-card,.modal-body,.otfit-ov,.sd-overlay,.wr-ov,.hwv-ov,.ad-ov,#loginOverlay{ overscroll-behavior:contain }
+.modal,.otfit-ov,.sd-overlay,.wr-ov,.hwv-ov{ touch-action:pan-y }
+/* ── Lignes de réponses : pas de sélection de texte au toucher ── */
+.online-choice-row,.online-choice-marker,.online-choice-status,.online-answer-target,.online-blank-token{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent }
+.online-choice-row .online-choice-input{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default }
+.online-choice-row{ cursor:pointer }
+.online-choice-marker{ cursor:pointer }
+.ot-img,.post-body img.post-img{ cursor:zoom-in }
+.otfit-q img.ot-img,.otfit-fig img.ot-img,.otfit-choice-body img.ot-img{ cursor:default }
+</style>
+<style id="patch-noback-progress">
+.ot-noback-badge,.online-preview-meta span.ot-noback-badge,.homework-quiz-badges span.ot-noback-badge{ background:#fee2e2 !important; color:#b91c1c !important; border:1px solid #fecaca !important; font-weight:700 }
+.ot-done-prog{ display:flex; align-items:center; gap:12px; margin:0 0 14px }
+.ot-done-track{ flex:1; height:8px; border-radius:999px; background:#e2e8f0; overflow:hidden }
+.ot-done-bar{ height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,#16a34a,#4ade80); transition:width .25s ease }
+.ot-done-txt{ font-size:12.5px; font-weight:700; color:#475569; white-space:nowrap }
+.online-preview-actions>span:empty,.homework-quiz-actions>span:empty{ flex:1 }
+@media (max-width:520px){ .ot-done-prog{ flex-direction:column; align-items:stretch; gap:4px } .ot-done-txt{ text-align:right } }
+</style>
 </head>
 <body class="auth-pending">
 <header>
@@ -3931,6 +3971,7 @@ button.poll-opt.sel{ background:#dbeafe; border-color:#0080d0 }
      <div class="full">
       <div class="online-checklist">
        <label class="online-check-item"><input type="checkbox" id="onlineTestShuffleQuestions"><strong>Questions dans un ordre aléatoire</strong></label>
+       <label class="online-check-item"><input type="checkbox" id="onlineTestNoBack"><strong>Désactiver le retour en arrière</strong></label>
        <div class="online-check-item">
         <input type="checkbox" id="onlineTestTimed"><strong>Temps limité</strong>
         <span class="online-inline-field online-time-fields">
@@ -3987,6 +4028,7 @@ button.poll-opt.sel{ background:#dbeafe; border-color:#0080d0 }
      <div class="obt-full">
       <div class="online-checklist">
        <label class="online-check-item"><input type="checkbox" id="obtShuffle"><strong>Questions dans un ordre aléatoire</strong></label>
+       <label class="online-check-item"><input type="checkbox" id="obtNoBack"><strong>Désactiver le retour en arrière</strong></label>
        <div class="online-check-item">
         <input type="checkbox" id="obtTimed"><strong>Temps limité</strong>
         <span class="online-inline-field online-time-fields">
@@ -12981,6 +13023,23 @@ function ensureOnlineTestsStore(){
 function deepClone(obj){
  return JSON.parse(JSON.stringify(obj));
 }
+/* Question « complétée » ? + barre de progression des questions complétées */
+function otAnsDone(q,a){
+ if(a==null) return false;
+ if(Array.isArray(a)){
+  if(!a.length) return false;
+  if(q&&q.type==="fillblank") return a.every(v=>String(v==null?"":v).trim()!=="");
+  return a.some(v=>String(v==null?"":v).trim()!=="");
+ }
+ return String(a).trim()!=="";
+}
+function otDoneBarHtml(pfx){ return `<div class="ot-done-prog"><div class="ot-done-track"><div class="ot-done-bar" id="${pfx}DoneBar"></div></div><span class="ot-done-txt" id="${pfx}DoneTxt"></span></div>`; }
+function otDoneBarSet(pfx,done,total){
+ const b=document.getElementById(pfx+"DoneBar"), t=document.getElementById(pfx+"DoneTxt");
+ if(b) b.style.width=(total>0?Math.round(done/total*1000)/10:0)+"%";
+ const rest=Math.max(0,total-done);
+ if(t) t.textContent=done+" complétée"+(done>1?"s":"")+" · "+rest+" restante"+(rest>1?"s":"");
+}
 function makeUid(prefix){
  return prefix + "_" + Math.random().toString(36).slice(2,10) + Date.now().toString(36);
 }
@@ -12992,6 +13051,7 @@ function defaultOnlineTestMeta(){
   options:{
    showGradeDirect:false,
    shuffleQuestions:false,
+   noBack:false,
    timed:false,
    timeLimitSeconds:"",
    trainingMode:false,
@@ -13055,7 +13115,7 @@ function otImgTag(id,cls,w){
  const u=otImgUrl(id); if(!u) return "";
  w=otCleanImgW(w);
  const st=w ? ` style="width:${w}px;max-width:100%;max-height:none"` : "";
- return `<img class="ot-img ${cls||""}" data-id="${escHtml(otCleanImgId(id))}" src="${u}" alt="Illustration"${st} referrerpolicy="no-referrer" onerror="otImgFallback(this)" onclick="window.open('https://lh3.googleusercontent.com/d/'+this.dataset.id+'=w2000','_blank')">`;
+ return `<img class="ot-img ${cls||""}" data-id="${escHtml(otCleanImgId(id))}" src="${u}" alt="Illustration"${st} referrerpolicy="no-referrer" onerror="otImgFallback(this)">`;
 }
 const OT_IMG_SVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>';
 function otCompressImage(file){
@@ -13198,6 +13258,7 @@ function sanitizeOnlineTest(test){
   options:{
    showGradeDirect: false,
    shuffleQuestions: !!opts.shuffleQuestions,
+   noBack: !!opts.noBack,
    timed,
    timeLimitSeconds,
    trainingMode: !!opts.trainingMode,
@@ -13439,6 +13500,7 @@ function applyOnlineTestMetaToForm(meta){
  document.getElementById("onlineTestSubjectInput").value=data.subject||"";
  { const _ce=document.getElementById("onlineTestCoefInput"); if(_ce) _ce.value=(data.coef===undefined||data.coef===null||data.coef==="")?1:data.coef; }
   document.getElementById("onlineTestShuffleQuestions").checked=!!data.options?.shuffleQuestions;
+  { const _nb=document.getElementById("onlineTestNoBack"); if(_nb) _nb.checked=!!data.options?.noBack; }
  document.getElementById("onlineTestTimed").checked=!!data.options?.timed;
  document.getElementById("onlineTestTimeLimitMinutes").value=data.options?.timed ? duration.minutes : "";
  document.getElementById("onlineTestTimeLimitSeconds").value=data.options?.timed ? duration.seconds : "";
@@ -13466,6 +13528,7 @@ function readOnlineTestMetaFromForm(){
   options:{
    showGradeDirect: false,
    shuffleQuestions: document.getElementById("onlineTestShuffleQuestions").checked,
+   noBack: !!document.getElementById("onlineTestNoBack")?.checked,
    timed: document.getElementById("onlineTestTimed").checked,
    timeLimitSeconds: parseOnlineTestDurationToSeconds(document.getElementById("onlineTestTimeLimitMinutes").value, document.getElementById("onlineTestTimeLimitSeconds").value),
    trainingMode: !!ONLINE_TEST_DRAFT.meta?.options?.trainingMode,   /* hérité d'anciens tests ; se règle désormais dans le devoir */
@@ -13569,7 +13632,7 @@ function obtSync(){
 
 function obtApplyMeta(m){
  const o=m?.options||{}; const d=splitOnlineTestDuration(o.timeLimitSeconds||0);
- $obt("obtShuffle").checked=!!o.shuffleQuestions;
+ $obt("obtShuffle").checked=!!o.shuffleQuestions; { const _nb=document.getElementById("obtNoBack"); if(_nb) _nb.checked=!!o.noBack; }
  $obt("obtTimed").checked=!!o.timed;
  $obt("obtMin").value=o.timed?d.minutes:""; $obt("obtSec").value=o.timed?d.seconds:"";
  $obt("obtFocus").checked=!!o.focusMode;
@@ -13685,7 +13748,7 @@ document.getElementById("onlineBasicForm")?.addEventListener("submit",e=>{
  meta.defaultQuestionSeconds=basicDefQTime();
  meta.intro=$obt("obtIntroToggle").checked?$obt("obtIntro").value:""; meta.conclusion=$obt("obtConclusionToggle").checked?$obt("obtConclusion").value:"";
  meta.options={
-  showGradeDirect:false, shuffleQuestions:$obt("obtShuffle").checked, timed, timeLimitSeconds:timed?dur:"",
+  showGradeDirect:false, shuffleQuestions:$obt("obtShuffle").checked, noBack:!!document.getElementById("obtNoBack")?.checked, timed, timeLimitSeconds:timed?dur:"",
   trainingMode:training, manualReviewRequired:!training, focusMode:$obt("obtFocus").checked&&!training,
   hideGrade:!training, hideCorrection:!anyCorrect
  };
@@ -13930,7 +13993,7 @@ function renderOnlinePreviewIntro(){
      <h4>${escHtml(test.title||"Test sans titre")}</h4>
      <div class="online-preview-meta">
       <span${test.subject?` style="background:${subjColor(test.subject)};border-color:${subjColor(test.subject)};color:${inkFor(subjColor(test.subject))}"`:""}>${escHtml(test.subject||"Matière non précisée")}</span>
-      ${badges.map(label=>`<span>${escHtml(label)}</span>`).join("")}
+      ${badges.map(label=>`<span>${escHtml(label)}</span>`).join("")}${test.options?.noBack ? `<span class="ot-noback-badge">Retour en arrière impossible</span>` : ""}
      </div>
     </div>
    </div>
@@ -14094,6 +14157,7 @@ function renderOnlinePreviewForm(){
     </div>
     <div id="onlinePreviewTimer" class="online-preview-timer"></div>
    </div>
+   ${otDoneBarHtml("onlinePreview")}
    <div class="online-preview-header">
     <div>
      <h4>${escHtml(test.title||"Test sans titre")}</h4>
@@ -14114,7 +14178,7 @@ function renderOnlinePreviewForm(){
      ${renderOnlinePreviewQuestionInput(question)}
     </section>
     <div class="online-preview-actions">
-     <button type="button" class="btn" id="onlinePreviewPrevBtn" ${index===0 ? "disabled" : ""}>←</button>
+     ${test.options?.noBack ? `<span></span>` : `<button type="button" class="btn" id="onlinePreviewPrevBtn" ${index===0 ? "disabled" : ""}>←</button>`}
      ${isLast
       ? `<button type="submit" class="btn btn-primary" id="onlinePreviewSubmitBtn">Rendre le test</button>`
       : `<button type="button" class="btn btn-primary" id="onlinePreviewNextBtn">→</button>`}
@@ -14142,6 +14206,15 @@ function renderOnlinePreviewForm(){
   saveCurrentOnlinePreviewAnswer();
   finishOnlineTestPreview("submitted");
  });
+ const _updDone=()=>{
+  if(ONLINE_TEST_PREVIEW_STATE.submitted) return;
+  saveCurrentOnlinePreviewAnswer();
+  const qs=ONLINE_TEST_PREVIEW_STATE.questions||[];
+  otDoneBarSet("onlinePreview",qs.filter(q=>otAnsDone(q,ONLINE_TEST_PREVIEW_STATE.answers[q.id])).length,qs.length);
+ };
+ const _f=document.getElementById("onlineTestPreviewForm");
+ _f?.addEventListener("input",_updDone); _f?.addEventListener("change",_updDone);
+ _updDone();
  updateOnlinePreviewTimerDisplay();
 }
 function startOnlinePreviewSession(){
@@ -14300,32 +14373,18 @@ document.getElementById("onlineBuilderBackBtn")?.addEventListener("click",()=>{
  setModalOpen(onlineTestSetupModal,true);
 });
 
-/* Appui prolongé (mobile) = clic droit : même action que le menu contextuel du bureau. */
+/* Simple clic / simple toucher (ordinateur et mobile) : plus de double-clic ni d'appui long. */
 function onlineBindSecondary(el,fn){
- let timer=null,sx=0,sy=0,fired=false,last=0;
- const trigger=e=>{ const now=Date.now(); if(now-last<900) return; last=now; fn(e); };
- el.style.touchAction="manipulation"; el.style.webkitTouchCallout="none";
- el.addEventListener("contextmenu",e=>{ e.preventDefault(); trigger(e); });
- /* Double-clic (bureau) : même action que l'appui prolongé (mobile), hors champs de saisie et boutons */
- el.addEventListener("dblclick",e=>{
-  if(e.target.closest&&e.target.closest("input,textarea,button,select")) return;
-  e.preventDefault(); trigger(e);
+ el.style.touchAction="manipulation";
+ el.style.webkitTouchCallout="none";
+ el.style.webkitUserSelect="none"; el.style.userSelect="none";
+ el.style.cursor="pointer";
+ el.addEventListener("contextmenu",e=>{ if(!e.target.closest||!e.target.closest("input,textarea")) e.preventDefault(); });
+ el.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("input,textarea,select,button,a,.ot-imgwrap,.ot-img");
+  if(t&&t!==el) return;      /* champs, boutons et images de la ligne : comportement normal */
+  fn(e);
  });
- el.addEventListener("touchstart",e=>{
-  if(e.touches.length!==1||(e.target.closest&&e.target.closest("button"))){ clearTimeout(timer); return; }
-  fired=false; const t=e.touches[0]; sx=t.clientX; sy=t.clientY;
-  clearTimeout(timer);
-  timer=setTimeout(()=>{
-   fired=true;
-   try{ if(navigator.vibrate) navigator.vibrate(15); }catch(_){}
-   try{ const a=document.activeElement; if(a&&a!==document.body&&el.contains(a)&&a.blur) a.blur(); }catch(_){}
-   try{ const s=window.getSelection&&window.getSelection(); if(s) s.removeAllRanges(); }catch(_){}
-   trigger(e);
-  },450);
- },{passive:true});
- el.addEventListener("touchmove",e=>{ const t=e.touches[0]; if(t&&(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)) clearTimeout(timer); },{passive:true});
- el.addEventListener("touchend",e=>{ clearTimeout(timer); if(fired){ fired=false; if(e.cancelable) e.preventDefault(); } },{passive:false});
- el.addEventListener("touchcancel",()=>{ clearTimeout(timer); fired=false; },{passive:true});
 }
 function createChoiceRow(choice={},type="qcu"){
  const row=document.createElement("div");
@@ -14336,7 +14395,7 @@ function createChoiceRow(choice={},type="qcu"){
   <span class="online-choice-marker"></span>
   <input class="online-choice-input" placeholder="Proposition" value="${escHtml(choice.text||"")}">
   <span class="ot-imgslot"></span>
-  <span class="online-choice-status">${choice.correct ? "Acceptée" : "Double-clic / appui long = correcte"}</span>
+  <span class="online-choice-status">${choice.correct ? "Acceptée" : "Clique pour définir comme correcte"}</span>
   <button type="button" class="btn btn-danger">×</button>
  `;
  onlineBindSecondary(row,()=>{
@@ -14344,7 +14403,7 @@ function createChoiceRow(choice={},type="qcu"){
   row.dataset.correct=next ? "1" : "0";
   row.classList.toggle("is-correct",next);
   const status=row.querySelector(".online-choice-status");
-  if(status) status.textContent = next ? "Acceptée" : "Double-clic / appui long = correcte";
+  if(status) status.textContent = next ? "Acceptée" : "Clique pour définir comme correcte";
  });
  row.dataset.img=otCleanImgId(choice.img);
  row.dataset.imgW=String(otCleanImgW(choice.imgW)||"");
@@ -14363,7 +14422,7 @@ function addOnlineBlankRow(container,segment){
   row.innerHTML = `
    <button type="button" class="online-blank-token">
     <span>Trou</span>
-    <small>${answers.length ? answers.length + " réponse(s) attendue(s)" : "Double-clic / appui long pour définir la réponse"}</small>
+    <small>${answers.length ? answers.length + " réponse(s) attendue(s)" : "Clique pour définir la réponse"}</small>
    </button>
    <button type="button" class="btn btn-danger">×</button>
   `;
@@ -14375,7 +14434,7 @@ function addOnlineBlankRow(container,segment){
     onSave:(answersList)=>{
      row.dataset.answers=JSON.stringify(answersList);
      const small=row.querySelector("small");
-     if(small) small.textContent = answersList.length ? answersList.length + " réponse(s) attendue(s)" : "Double-clic / appui long pour définir la réponse";
+     if(small) small.textContent = answersList.length ? answersList.length + " réponse(s) attendue(s)" : "Clique pour définir la réponse";
      refreshOnlineBlankPreview();
     }
    });
@@ -14414,9 +14473,9 @@ function renderOnlineQuestionTypeFields(type,question){
  if(type==="written"){
   const answers=normalizeOnlineAnswers(question?.expectedAnswers);
   document.getElementById("onlineQuestionTypeFields").innerHTML = `
-   <div class="online-modal-note">Double-clic (ou appui long sur mobile) dans la zone ci-dessous pour saisir une ou plusieurs réponses attendues. <b>Facultatif</b> : sans réponse attendue, tu choisiras Correct / Incorrect lors de la correction.</div>
+   <div class="online-modal-note">Clique dans la zone ci-dessous pour saisir une ou plusieurs réponses attendues. <b>Facultatif</b> : sans réponse attendue, tu choisiras Correct / Incorrect lors de la correction.</div>
    <div id="onlineWrittenAnswerTarget" class="online-answer-target">
-    <div>${answers.length ? answers.map(escHtml).join(" · ") : "Double-clic / appui long ici pour définir la réponse attendue"}<small>${answers.length ? answers.length + " réponse(s) enregistrée(s)" : "Zone de correction"}</small></div>
+    <div>${answers.length ? answers.map(escHtml).join(" · ") : "Clique ici pour définir la réponse attendue"}<small>${answers.length ? answers.length + " réponse(s) enregistrée(s)" : "Zone de correction"}</small></div>
    </div>
   `;
   const target=document.getElementById("onlineWrittenAnswerTarget");
@@ -14427,7 +14486,7 @@ function renderOnlineQuestionTypeFields(type,question){
     answers: normalizeOnlineAnswers(JSON.parse(target.dataset.answers||"[]")),
     onSave:(answersList)=>{
      target.dataset.answers=JSON.stringify(answersList);
-     target.innerHTML = `<div>${answersList.length ? answersList.map(escHtml).join(" · ") : "Double-clic / appui long ici pour définir la réponse attendue"}<small>${answersList.length ? answersList.length + " réponse(s) enregistrée(s)" : "Zone de correction"}</small></div>`;
+     target.innerHTML = `<div>${answersList.length ? answersList.map(escHtml).join(" · ") : "Clique ici pour définir la réponse attendue"}<small>${answersList.length ? answersList.length + " réponse(s) enregistrée(s)" : "Zone de correction"}</small></div>`;
     }
    });
   });
@@ -14435,7 +14494,7 @@ function renderOnlineQuestionTypeFields(type,question){
  }
  if(type==="fillblank"){
   document.getElementById("onlineQuestionTypeFields").innerHTML = `
-   <div class="online-modal-note">Ajoute des segments de texte et des trous. Double-clic (ou appui prolongé sur mobile) sur un trou pour enregistrer une ou plusieurs réponses attendues. <b>Facultatif</b> : un trou sans réponse attendue sera corrigé manuellement (Correct / Incorrect).</div>
+   <div class="online-modal-note">Ajoute des segments de texte et des trous. Clique sur un trou pour enregistrer une ou plusieurs réponses attendues. <b>Facultatif</b> : un trou sans réponse attendue sera corrigé manuellement (Correct / Incorrect).</div>
    <div class="online-blank-toolbar">
     <button type="button" class="btn" id="onlineAddTextSegmentBtn">+ Ajouter texte</button>
     <button type="button" class="btn" id="onlineAddBlankSegmentBtn">+ Ajouter trou</button>
@@ -14664,7 +14723,7 @@ function oqValidate(q){
  if(q.type==="written") return "";
  if(q.type==="fillblank") return (q.segments||[]).some(seg=>seg.type==="blank") ? "" : "ajoute au moins un trou.";
  if((q.choices||[]).length<2) return "ajoute au moins deux propositions.";
- if(!q.choices.some(c=>c.correct)) return "définis au moins une proposition correcte (double-clic ou appui prolongé sur la proposition).";
+ if(!q.choices.some(c=>c.correct)) return "définis au moins une proposition correcte (clique sur la case de la proposition).";
  return "";
 }
 
@@ -16610,7 +16669,7 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
     <div class="homework-quiz-header">
      <div>
       <h4>${escHtml(test.title||"Test sans titre")}</h4>
-      <div class="homework-quiz-badges">${badges.map(label=>`<span>${escHtml(label)}</span>`).join("")}</div>
+      <div class="homework-quiz-badges">${badges.map(label=>`<span>${escHtml(label)}</span>`).join("")}${test.options?.noBack ? `<span class="ot-noback-badge">Retour en arrière impossible</span>` : ""}</div>
      </div>
     </div>
     ${locked ? `<p class="online-preview-note" style="color:#b91c1c;font-weight:600;">Vous n'avez pas accès à ce test. Adressez-vous à votre professeur.</p>` : ""}
@@ -16693,11 +16752,14 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
   let remaining=Number(HOMEWORK_STATE.quiz.remainingSeconds);
   let total=Number(HOMEWORK_STATE.quiz.totalSeconds);
   if(HOMEWORK_STATE.quiz.qLimit>0){ remaining=Number(HOMEWORK_STATE.quiz.qRemaining); total=Number(HOMEWORK_STATE.quiz.qLimit); }
+  const _pr=timer.closest(".homework-quiz-progress");
   if(!(remaining>=0) || !(total>0)){
    timer.style.display="none";
+   if(_pr) _pr.style.display="none";      /* pas de temps limité : pas de barre bleue */
    if(bar) bar.style.width="100%";
    return;
   }
+  if(_pr) _pr.style.display="flex";
   const ratio=Math.max(0, Math.min(1, remaining/total));
   const min=Math.floor(remaining/60);
   const sec=remaining%60;
@@ -16855,6 +16917,7 @@ async function finishHomeworkQuiz(reason){
      <div class="homework-quiz-track"><div id="homeworkQuizBar" class="homework-quiz-bar"></div></div>
      <div id="homeworkQuizTimer" class="homework-quiz-timer"></div>
     </div>
+    ${otDoneBarHtml("homeworkQuiz")}
     <div class="homework-quiz-header">
      <div>
       <h4>${escHtml(quiz.test.title||"Test sans titre")}</h4>
@@ -16865,14 +16928,23 @@ async function finishHomeworkQuiz(reason){
     <div class="online-preview-prompt">${escHtml(question.prompt||"").replace(/\n/g,"<br>")}</div>${otImgTag(question.img,"",question.imgW)}
     ${renderHomeworkQuizInput(question)}
     <div class="homework-quiz-actions">
-     <button type="button" class="btn" data-hw-action="quiz-prev" ${(quiz.currentIndex===0||hwQuizPerQuestion(quiz)) ? "disabled" : ""}>←</button>
+     ${quiz.test?.options?.noBack ? `<span></span>` : `<button type="button" class="btn" data-hw-action="quiz-prev" ${(quiz.currentIndex===0||hwQuizPerQuestion(quiz)) ? "disabled" : ""}>←</button>`}
      ${isLast ? `<button type="button" class="btn btn-primary" data-hw-action="quiz-submit">Rendre</button>` : `<button type="button" class="btn btn-primary" data-hw-action="quiz-next">→</button>`}
     </div>
    </div>
   `;
   hydrateHomeworkQuizInputs(question);
+  const _card=body.querySelector(".homework-quiz-card");
+  _card?.addEventListener("input",hwQuizDoneUpdate); _card?.addEventListener("change",hwQuizDoneUpdate);
+  hwQuizDoneUpdate();
   hwQStartTimer();
   updateHomeworkQuizTimer();
+ }
+ function hwQuizDoneUpdate(){
+  const quiz=HOMEWORK_STATE.quiz; if(!quiz||quiz.submitted) return;
+  saveHomeworkCurrentAnswer();
+  const qs=quiz.questions||[];
+  otDoneBarSet("homeworkQuiz",qs.filter(q=>otAnsDone(q,quiz.answers[q.id])).length,qs.length);
  }
  /* Temps imparti par question (uniquement si le test n'a pas de temps global) : à la fin, passage automatique à la suivante */
  function hwQStartTimer(){
@@ -18210,6 +18282,7 @@ function handleHomeworkActionClick(btn){
    return;
   }
   if(action==="quiz-prev"){
+   if(HOMEWORK_STATE.quiz?.test?.options?.noBack) return;
    saveHomeworkCurrentAnswer();
    if(HOMEWORK_STATE.quiz?.currentIndex>0){
     HOMEWORK_STATE.quiz.currentIndex -= 1;
@@ -22160,10 +22233,7 @@ $("pmEditor").addEventListener("dblclick",e=>{
 });
 /* Affichage des posts : image cassée → solutions de repli ; clic = agrandir */
 document.addEventListener("error",e=>{ const el=e.target; if(el&&el.tagName==="IMG"&&el.classList&&el.classList.contains("post-img")&&typeof otImgFallback==="function") otImgFallback(el); },true);
-document.addEventListener("click",e=>{
- const im=e.target.closest&&e.target.closest(".post-body img.post-img");
- if(im&&!im.closest("#pmEditor")&&im.dataset.id) window.open("https://lh3.googleusercontent.com/d/"+encodeURIComponent(im.dataset.id)+"=w2000","_blank","noopener");
-});
+/* clic sur image : géré par le gestionnaire global « ouverture d'image » (fin du fichier) */
 pm.addEventListener("change",e=>{
  const s=e.target.closest("[data-pm-sel]"); if(s) pmExec(s.dataset.pmSel,s.value);
 });
@@ -23593,5 +23663,107 @@ body:not(.student-mode) #homeworkView .hw-subtabs ~ .card{ margin-top:0; border-
 .wr-cf-list small{ flex:none; color:#64748b }
 .wr-cf-new{ flex:none; font-style:normal; font-size:11px; font-weight:700; color:#15803d; background:#dcfce7; border-radius:999px; padding:1px 8px }
 </style>
+
+<script id="patch-mobile-modal-js">
+(function(){
+ "use strict";
+ /* === 1) Clic sur une image (test ou publication) : nouvel onglet === */
+ function imgUrl(im){
+  var id=im.dataset.id; if(!id) return "";
+  var e=encodeURIComponent(id);
+  if(im.dataset.fb==="1") return "https://drive.google.com/thumbnail?id="+e+"&sz=w2000";
+  if(im.dataset.fb==="2") return "https://drive.google.com/uc?export=view&id="+e;
+  return "https://lh3.googleusercontent.com/d/"+e+"=w2000";
+ }
+ function openNewTab(url){
+  try{
+   var a=document.createElement("a");
+   a.href=url; a.target="_blank"; a.rel="noopener noreferrer"; a.style.display="none";
+   document.body.appendChild(a); a.click(); a.remove();
+  }catch(_){ try{ window.open(url,"_blank"); }catch(__){} }
+ }
+ document.addEventListener("click",function(e){
+  var im=e.target&&e.target.closest&&e.target.closest("img.ot-img,.post-body img.post-img");
+  if(!im||!im.dataset||!im.dataset.id) return;
+  if(im.closest("#pmEditor,.otfit-fig,.otfit-q,.otfit-choice-body,.ot-imgwrap")) return;
+  var u=imgUrl(im); if(!u) return;
+  e.preventDefault(); e.stopPropagation();   /* évite aussi de cocher la réponse si l'image est dans une proposition */
+  openNewTab(u);
+ },true);
+
+ /* === 2) Fenêtre pop-up ouverte : on bloque le défilement de la page derrière === */
+ var SEL=".modal,.otfit-ov,.sd-overlay,.wr-ov,.hwv-ov,.ad-ov,#loginOverlay";
+ var locked=false, savedY=0, raf=0;
+ function anyOpen(){
+  if(document.body.classList.contains("nav-open")) return true;
+  var list=document.querySelectorAll(SEL);
+  for(var i=0;i<list.length;i++){
+   var el=list[i], cs=getComputedStyle(el);
+   if(cs.display!=="none" && cs.visibility!=="hidden" && el.getClientRects().length) return true;
+  }
+  return false;
+ }
+ function lock(){
+  if(locked) return; locked=true;
+  savedY=window.pageYOffset||document.documentElement.scrollTop||0;
+  document.body.style.top=(-savedY)+"px";
+  document.documentElement.classList.add("scroll-locked");
+  document.body.classList.add("scroll-locked");
+ }
+ function unlock(){
+  if(!locked) return; locked=false;
+  document.body.classList.remove("scroll-locked");
+  document.documentElement.classList.remove("scroll-locked");
+  document.body.style.top="";
+  try{ window.scrollTo({top:savedY,left:0,behavior:"instant"}); }catch(_){ window.scrollTo(0,savedY); }
+ }
+ function sync(){ raf=0; if(anyOpen()) lock(); else unlock(); }
+ function schedule(){ if(!raf) raf=requestAnimationFrame(sync); }
+ function start(){
+  new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class","style","hidden","aria-hidden"]});
+  schedule();
+ }
+ if(document.body) start(); else document.addEventListener("DOMContentLoaded",start);
+ /* Empêche le « scroll chaining » du fond sur iOS : un glissement sur le voile (hors contenu défilant) ne fait rien */
+ document.addEventListener("touchmove",function(e){
+  if(!locked) return;
+  var t=e.target; if(!t||!t.closest) return;
+  if(t.closest(".modal-card,.otfit-card,.hwv-card,.sd-card,.wr-card,.ad-ov,#navDrawer,.ss-panel,.ed-pop,textarea,[contenteditable=true],.bys-scroll,.imp-table-wrap,table,.ms-list,.ss-list")) return;
+  if(t.closest(SEL)) { if(e.cancelable) e.preventDefault(); }
+ },{passive:false});
+
+ /* === 3) Mobile : rien ne doit dépasser la largeur de l'écran (barre bleue incluse) === */
+ var fitRaf=0;
+ function fitMobile(){
+  fitRaf=0;
+  if(window.innerWidth>900) return;
+  var W=document.documentElement.clientWidth;
+  if(document.documentElement.scrollWidth<=W+1) return;
+  var root=document.querySelector(".view.active")||document.body;
+  var all=root.querySelectorAll("*");
+  for(var i=0;i<all.length;i++){
+   var el=all[i];
+   if(el.dataset&&el.dataset.fitDone) continue;
+   var r=el.getBoundingClientRect();
+   if(r.width<1||r.right<=W+1) continue;
+   var cs=getComputedStyle(el);
+   if(cs.position==="fixed"||cs.position==="absolute"||cs.display==="none") continue;
+   var p=el.parentElement, scroller=false;
+   while(p&&p!==document.body){ var ox=getComputedStyle(p).overflowX; if(ox==="auto"||ox==="scroll"||ox==="hidden"||ox==="clip"){ scroller=true; break; } p=p.parentElement; }
+   if(scroller) continue;
+   el.style.maxWidth="100%"; el.style.boxSizing="border-box";
+   if(cs.display==="flex"||cs.display==="inline-flex"||cs.display==="grid") el.style.minWidth="0";
+   el.dataset.fitDone="1";
+  }
+ }
+ function scheduleFit(){ if(!fitRaf) fitRaf=requestAnimationFrame(fitMobile); }
+ window.addEventListener("resize",scheduleFit); window.addEventListener("orientationchange",scheduleFit);
+ window.addEventListener("load",scheduleFit);
+ document.addEventListener("click",function(){ setTimeout(scheduleFit,250); },true);
+ var fitT=0;
+ function startFit(){ new MutationObserver(function(){ clearTimeout(fitT); fitT=setTimeout(scheduleFit,200); }).observe(document.body,{subtree:true,childList:true}); scheduleFit(); }
+ if(document.body) startFit(); else document.addEventListener("DOMContentLoaded",startFit);
+})();
+</script>
 </body>
 </html>
