@@ -15837,6 +15837,7 @@ function syncTeacherHomeworkDate(force=false){ if(AUTH.role==="prof" && force &&
   }
   ensureHomeworkStore();
   const idx=DATA.homework.findIndex(item=>item.id===draft.id);
+  if(idx>=0){ draft.wrEdit=DATA.homework[idx].wrEdit!==false; draft.wrOpen=DATA.homework[idx].wrOpen!==false; }   /* les réglages de rendus ne sont pas écrasés par l'éditeur */
   const extras=(idx<0 ? (HOMEWORK_STATE.draftExtra||[]) : []).filter(t=>t && t!==draft.classId);
   let copies=[];
   if(extras.length){
@@ -18462,7 +18463,7 @@ function handleHomeworkActionClick(btn){
   const base=originalBuildCSVText();
   const extra=[];
   DATA.homework.forEach(item=>{
-   extra.push(["homework",item.id,item.dateISO,item.classId,escapeCsv(item.subject||""),escapeCsv(item.contentHtml||""),item.isExam?1:0,item.locked?1:0,escapeCsv(JSON.stringify(item.testIds||[])),item.createdAt||"",item.updatedAt||"",Array.isArray(item.trainingIds)?escapeCsv(JSON.stringify(item.trainingIds)):"",(item.files&&item.files.length)?escapeCsv(JSON.stringify(item.files)):"",item.offSchedule?1:""].join(";"));
+   extra.push(["homework",item.id,item.dateISO,item.classId,escapeCsv(item.subject||""),escapeCsv(item.contentHtml||""),item.isExam?1:0,item.locked?1:0,escapeCsv(JSON.stringify(item.testIds||[])),item.createdAt||"",item.updatedAt||"",Array.isArray(item.trainingIds)?escapeCsv(JSON.stringify(item.trainingIds)):"",(item.files&&item.files.length)?escapeCsv(JSON.stringify(item.files)):"",item.offSchedule?1:"",item.wrEdit===false?"0":"1",item.wrOpen===false?"0":"1"].join(";"));
   });
   DATA.homeworkSubmissions.forEach(item=>{
    extra.push(["homeworkSubmission",item.id,item.homeworkId,item.testId,item.studentId,escapeCsv(JSON.stringify(item.answers||{})),escapeCsv(JSON.stringify(item.autoResult||null)),item.submittedAt||"",escapeCsv(JSON.stringify(item.review||{})),item.validatedAt||"",item.publishedAt||"",escapeCsv(item.manualOverride||""),item.noteId||""].join(";"));
@@ -18504,6 +18505,8 @@ function handleHomeworkActionClick(btn){
      trainingIds: (()=>{ try{ const v=cols[11]?JSON.parse(unescapeCsv(cols[11])):undefined; return Array.isArray(v)?v:undefined; }catch(e){ return undefined; } })(),
      files: (()=>{ try{ const v=cols[12]?JSON.parse(unescapeCsv(cols[12])):[]; return Array.isArray(v)?v:[]; }catch(e){ return []; } })(),
      offSchedule: cols[13]==="1",
+     wrEdit: cols[14]!=="0",
+     wrOpen: cols[15]!=="0",
      createdAt: cols[9]||"",
      updatedAt: cols[10]||""
     }));
@@ -21305,6 +21308,25 @@ function tlItems(){
    if(nw) out.push({k:"wr",type:"wr",act:"wr",ts:Date.now(),iso:today,today:true,badge:true,alwaysNew:true,title:nw+(nw>1?" Nouveaux devoirs déposés":" Nouveau devoir déposé")});
   }catch(x){ console.warn("rendus timeline:",x); }
  }
+ /* élève : sondage sans réponse, et résultats publiés (si non instantanés) → notifications vertes */
+ if(isStu()){
+  try{
+   loadRead();
+   visiblePosts().forEach(p=>{
+    const P=p&&p.poll; if(!P) return;
+    const closed=pollClosed(p), mineV=pollMine(p), q70=String(P.q||"").replace(/\s+/g," ").slice(0,70);
+    if(!closed&&!mineV){
+     out.push({k:"poll"+p.id,type:"poll",act:"poll",hwId:p.id,testId:"",ts:new Date(p.createdAt||Date.now()).getTime()||Date.now(),iso:today,today:true,badge:true,alwaysNew:true,title:"Nouveau sondage à répondre",sub:q70});
+     return;
+    }
+    const h=pollHide(P);
+    if(h&&(mineV||closed)&&pollResultsOpen(P)&&!(h==="date"&&!P.tally)){
+     const stamp=h==="manual"?P.published:P.revealAt, key="pollres:"+p.id+":"+stamp;
+     if(!H.read.has(key)) out.push({k:key,type:"poll",act:"poll",hwId:p.id,testId:key,ts:new Date(stamp).getTime()||Date.now(),iso:today,today:true,badge:true,alwaysNew:true,title:"Résultats du sondage publiés",sub:q70});
+    }
+   });
+  }catch(x){ console.warn("sondages timeline:",x); }
+ }
  const groups={}, GMt=grpMap();
  unreadMessages().forEach(m=>{ const k=GMt[m.id]?"g:"+GMt[m.id]:(isStu()?stuThreadKey(m):m.sid); (groups[k]||(groups[k]=[])).push(m); });
  Object.keys(groups).forEach(sid=>{
@@ -21323,7 +21345,7 @@ function tlItems(){
 function updateHomeBadges(items){
  const b=$("homeTabBtn"); if(!b) return;
  const msgs=unreadMessages().length;
- const others=(items||[]).filter(it=>it.type==="grade"?it.today:((it.type==="sub"||it.type==="appel"||it.type==="hwt"||it.type==="colle"||it.type==="wr")?(it.todo||!!it.badge):false)).length;
+ const others=(items||[]).filter(it=>it.type==="grade"?it.today:((it.type==="sub"||it.type==="appel"||it.type==="hwt"||it.type==="colle"||it.type==="wr"||it.type==="poll")?(it.todo||!!it.badge):false)).length;
  const set=(cls,n)=>{
   let el=b.querySelector("."+cls);
   if(!n){ if(el) el.remove(); return; }
@@ -21348,6 +21370,7 @@ function renderTimeline(){
   else if(it.type==="hwt") dot='<span class="tl-dot hwt'+(isNew?" new":"")+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M8 10l2.5 2.5L16 7"/></svg></span>';
   else if(it.type==="appel") dot='<span class="tl-dot appel'+(isNew?" new":"")+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 13l2 2 4-4"/></svg></span>';
   else if(it.type==="colle") dot='<span class="tl-dot colle'+(isNew?" new":"")+'" style="--c:'+it.col+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.5"/></svg></span>';
+  else if(it.type==="poll") dot='<span class="tl-dot poll'+(isNew?" new":"")+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span>';
   else if(it.type==="wr") dot='<span class="tl-dot wr'+(isNew?" new":"")+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></span>';
   else dot='<span class="tl-dot msg'+(isNew?" new":"")+'">'+ICON_MAIL+'</span>';
   if(it.links&&it.links.length){   /* plusieurs tests du même devoir : la notification n'est pas un bouton, chaque test est un lien */
@@ -21508,6 +21531,15 @@ function pollPublishTallies(){
  if(changed){ try{ saveData(); }catch(e){} }
 }
 function pollOptsOf(p){ return (p.poll.opts||[]); }
+/* résultats masqués : hide = "" (immédiat) | "date" (à partir de revealAt) | "manual" (quand le professeur clique « Publier ») */
+function pollHide(P){ return (P&&(P.hide==="date"||P.hide==="manual"))?P.hide:""; }
+function pollResultsOpen(P){
+ const h=pollHide(P); if(!h) return true;
+ if(h==="manual") return !!P.published;
+ const t=P.revealAt?Date.parse(P.revealAt):NaN; return isFinite(t)&&Date.now()>=t;
+}
+function pollDateLabel(iso){ const d=new Date(iso); return d.toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+" à "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); }
+function pollRevealLabel(P){ return pollHide(P)==="manual"?"Résultats visibles quand le professeur les publiera":"Résultats visibles le "+pollDateLabel(P.revealAt); }
 function pollHtml(p){
  const P=p&&p.poll; if(!P) return "";
  const opts=pollOptsOf(p), multi=!!P.multi, q='<div class="poll-q">'+esc(P.q||"")+'</div>';
@@ -21516,16 +21548,23 @@ function pollHtml(p){
   return '<div class="poll" data-mode="preview">'+q+opts.map(o=>'<div class="poll-opt poll-static"><span class="poll-lab">'+esc(o.t)+'</span></div>').join("")
    +'<div class="poll-foot"><span>'+hint+'</span></div></div>';
  }
- const closed=pollClosed(p), tl=pollTimeLabel(P), teacher=!isStu();
+ const closed=pollClosed(p), tl=pollTimeLabel(P), teacher=!isStu(), hid=pollHide(P), open=pollResultsOpen(P);
  const mine=teacher?null:pollMine(p);
  if(!teacher&&!mine&&!closed){
   return '<div class="poll" data-mode="vote" data-id="'+esc(p.id)+'">'+q
    +opts.map(o=>'<button type="button" class="poll-opt poll-pick" data-poll-pick="'+esc(o.id)+'"><span class="poll-box'+(multi?" sq":"")+'"></span><span class="poll-lab">'+esc(o.t)+'</span></button>').join("")
    +'<div class="poll-foot">'+(multi?'<button type="button" class="poll-vote" data-poll-act="vote" data-id="'+esc(p.id)+'" disabled>Voter</button>':'')
-   +'<span>'+hint+(tl?" · "+esc(tl):"")+'</span></div></div>';
+   +'<span>'+hint+(tl?" · "+esc(tl):"")+(hid?" · "+esc(pollRevealLabel(P)):"")+'</span></div></div>';
+ }
+ /* élève : résultats pas encore visibles (date non atteinte, ou pas encore publiés) → son choix seulement, sans aucun chiffre */
+ if(!teacher&&(!open||(hid==="date"&&!P.tally))){
+  const mineSet=new Set(mine?mine.o:[]);
+  const rows=opts.map(o=>{ const me=mineSet.has(o.id); return '<div class="poll-opt poll-res'+(me?" mine":"")+'"><span class="poll-lab">'+esc(o.t)+(me?' <b class="poll-chk">✓</b>':'')+'</span></div>'; }).join("");
+  return '<div class="poll" data-mode="hidden" data-id="'+esc(p.id)+'">'+q+rows
+   +'<div class="poll-foot"><span class="poll-lock">'+(mine?"Ton vote est enregistré · ":"")+(open?"Chargement des résultats…":"🔒 "+esc(pollRevealLabel(P)))+(tl?" · "+esc(tl):(closed?" · Sondage terminé":""))+'</span></div></div>';
  }
  const st=pollStats(p), total=st.voters||0, mineSet=new Set(mine?mine.o:[]);
- let who="", tools="";
+ let who="", tools="", note="";
  if(teacher){
   const votes=pollVotes(p), by={}; Object.keys(votes).forEach(sid=>votes[sid].o.forEach(id=>(by[id]||(by[id]=[])).push(stuName(sid))));
   const none=pollAudience(p).filter(sid=>!votes[sid]&&stuById(sid)).map(stuName);
@@ -21533,6 +21572,12 @@ function pollHtml(p){
    +opts.map(o=>'<div class="poll-who-row"><strong>'+esc(o.t)+'</strong> <span>'+((by[o.id]||[]).map(esc).join(", ")||"—")+'</span></div>').join("")
    +'<div class="poll-who-row"><strong>Sans réponse ('+none.length+')</strong> <span>'+(none.map(esc).join(", ")||"—")+'</span></div></details>';
   tools='<button type="button" class="poll-tool" data-poll-act="'+(closed?"reopen":"close")+'" data-id="'+esc(p.id)+'">'+(closed?"Rouvrir le sondage":"Clôturer le sondage")+'</button>';
+  if(hid==="manual"){
+   if(P.published) note=" · Résultats publiés aux élèves";
+   else{ note=" · Résultats masqués aux élèves"; tools+='<button type="button" class="poll-vote pub" data-poll-act="publish" data-id="'+esc(p.id)+'">Publier les résultats</button>'; }
+  }else if(hid==="date"){
+   note=open?" · Résultats visibles des élèves depuis le "+pollDateLabel(P.revealAt):" · Résultats masqués aux élèves jusqu’au "+pollDateLabel(P.revealAt);
+  }
  }
  const rows=opts.map(o=>{
   const c=st.counts[o.id]||0, pct=total?Math.round(c*100/total):0, me=mineSet.has(o.id);
@@ -21541,7 +21586,7 @@ function pollHtml(p){
  }).join("");
  const count=teacher?(total+" / "+(st.aud||0)+" élève"+((st.aud||0)>1?"s":"")+" ont voté"):(total+" vote"+(total>1?"s":""));
  return '<div class="poll" data-mode="results" data-id="'+esc(p.id)+'">'+q+rows
-  +'<div class="poll-foot"><span>'+count+(tl?" · "+esc(tl):(closed?" · Sondage terminé":""))+'</span>'+tools+'</div>'+who+'</div>';
+  +'<div class="poll-foot"><span>'+count+(tl?" · "+esc(tl):(closed?" · Sondage terminé":""))+esc(note)+'</span>'+tools+'</div>'+who+'</div>';
 }
 async function pollVote(pid,optIds){
  const p=(DATA.posts||[]).find(x=>x.id===pid); if(!p||!p.poll||!isStu()) return;
@@ -21564,7 +21609,8 @@ async function pollVote(pid,optIds){
 }
 /* Composition du sondage dans la fenêtre « Nouveau post » */
 function pollNewId(){ return "o"+Math.random().toString(36).slice(2,6); }
-function pollDraftNew(){ return {q:"",opts:[{id:pollNewId(),t:""},{id:pollNewId(),t:""}],multi:false,dur:3,locked:false}; }
+function pollDraftNew(){ return {q:"",opts:[{id:pollNewId(),t:""},{id:pollNewId(),t:""}],multi:false,dur:3,locked:false,hide:"",revealAt:""}; }
+function pollToLocalInput(iso){ if(!iso) return ""; const d=new Date(iso); if(isNaN(d)) return ""; const z=n=>String(n).padStart(2,"0"); return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"T"+z(d.getHours())+":"+z(d.getMinutes()); }
 function pollPreview(){
  if(!PM.poll) return null;
  let opts=PM.poll.opts.filter(o=>o.t.trim()).map(o=>({id:o.id,t:o.t.trim()}));
@@ -21585,7 +21631,12 @@ function drawPollComposer(){
    +((!lock&&P.opts.length>2)?'<button type="button" class="pm-poll-del" data-pmpoll="delopt" data-id="'+esc(o.id)+'" aria-label="Supprimer ce choix">×</button>':'')+'</div>').join("")+'</div>'
   +((!lock&&P.opts.length<POLL_MAX)?'<button type="button" class="pm-poll-add" data-pmpoll="addopt">＋ Ajouter un choix</button>':'')
   +'<div class="pm-poll-set"><label class="pm-poll-chk"><input type="checkbox" id="pmPollMulti"'+(P.multi?" checked":"")+dis+'> Autoriser plusieurs réponses</label>'
-  +'<label class="pm-poll-dur">Durée <select id="pmPollDur">'+[[1,"1 jour"],[3,"3 jours"],[7,"7 jours"],[0,"Sans limite"]].map(d=>'<option value="'+d[0]+'"'+(Number(P.dur)===d[0]?" selected":"")+'>'+d[1]+'</option>').join("")+'</select></label></div>';
+  +'<label class="pm-poll-dur">Durée <select id="pmPollDur">'+[[1,"1 jour"],[3,"3 jours"],[7,"7 jours"],[0,"Sans limite"]].map(d=>'<option value="'+d[0]+'"'+(Number(P.dur)===d[0]?" selected":"")+'>'+d[1]+'</option>').join("")+'</select></label>'
+  +'<label class="pm-poll-dur">Résultats visibles par les élèves <select id="pmPollHide">'+[["","Dès leur vote"],["date","À partir d’une date"],["manual","Manuellement (bouton « Publier »)"]].map(d=>'<option value="'+d[0]+'"'+((P.hide||"")===d[0]?" selected":"")+'>'+d[1]+'</option>').join("")+'</select></label>'
+  +(P.hide==="date"?'<label class="pm-poll-dur">Date et heure <input type="datetime-local" id="pmPollReveal" value="'+esc(P.revealAt||"")+'"></label>':'')
+  +(P.hide==="manual"?'<div class="pm-poll-hint">Les élèves ne verront pas les résultats tant que tu n’auras pas cliqué sur « Publier les résultats » sous le sondage.</div>':'')
+  +(P.hide==="date"?'<div class="pm-poll-hint">Avant cette date, les élèves voient seulement leur propre choix.</div>':'')
+  +'</div>';
 }
 /* ───────── Publications ───────── */
 function visiblePosts(){
@@ -21635,7 +21686,7 @@ function openPost(id){
  const p=id?DATA.posts.find(x=>x.id===id):null;
  PM.id=p?p.id:null; PM.color=p?p.color:"#c3e9ff";
  PM.pick={all:p?!!p.all:true,ids:new Set(p?p.ids||[]:[])};
- PM.poll=(p&&p.poll)?{q:p.poll.q||"",opts:(p.poll.opts||[]).map(o=>({id:o.id,t:o.t})),multi:!!p.poll.multi,dur:p.poll.dur==null?0:p.poll.dur,locked:pollVoteCount(p)>0}:null;
+ PM.poll=(p&&p.poll)?{q:p.poll.q||"",opts:(p.poll.opts||[]).map(o=>({id:o.id,t:o.t})),multi:!!p.poll.multi,dur:p.poll.dur==null?0:p.poll.dur,locked:pollVoteCount(p)>0,hide:pollHide(p.poll),revealAt:pollToLocalInput(p.poll.revealAt)}:null;
  $("pmTitle").textContent=p?"Modifier le post":"Nouveau post";
  $("pmEditor").innerHTML=p?clean(p.html):"";
  drawSwatches(); picker($("pmPick"),PM.pick); drawPollComposer(); setPreview(false); openModal("postModal");
@@ -21652,6 +21703,14 @@ function savePost(){
   const old=PM.id&&(DATA.posts.find(x=>x.id===PM.id)||{}).poll||null, dur=Number(PM.poll.dur)||0;
   const sameDur=old&&Number(old.dur||0)===dur;
   pollOut={q,opts,multi:!!PM.poll.multi,dur,endsAt:sameDur?(old.endsAt||""):(dur?new Date(Date.now()+dur*864e5).toISOString():""),closed:sameDur?!!old.closed:false,tally:old?old.tally||null:null};
+  const hide=(PM.poll.hide==="date"||PM.poll.hide==="manual")?PM.poll.hide:"";
+  if(hide==="date"){
+   const t=PM.poll.revealAt?new Date(PM.poll.revealAt).getTime():NaN;
+   if(!isFinite(t)){ toast("Choisis la date à partir de laquelle les résultats seront visibles."); if(PM.prev) setPreview(false); return; }
+   pollOut.hide="date"; pollOut.revealAt=new Date(t).toISOString();
+  }else if(hide==="manual"){
+   pollOut.hide="manual"; pollOut.published=(old&&old.hide==="manual"&&old.published)?old.published:"";
+  }
  }
  if(!hasContent){ toast("Écris un texte avant de valider."); if(PM.prev) setPreview(false); return; }
  if(!PM.pick.all&&!PM.pick.ids.size){ toast("Choisis au moins un élève."); if(PM.prev) setPreview(false); return; }
@@ -22257,6 +22316,12 @@ $("homeView").addEventListener("click",e=>{
   else if(k==="colle"){
    try{ if(isStu()){ goTab("vieView"); vsDetail(AUTH.studentId,b.dataset.san); } else vsJudge(b.dataset.stu,b.dataset.san); }catch(x){ console.warn("colle timeline:",x); }
   }
+  else if(k==="poll"){
+   const key=b.dataset.test||"";
+   if(key){ H.read.add(key); saveRead(); try{ renderTimeline(); }catch(x){} }
+   const el=document.querySelector('#homePosts .poll[data-id="'+String(b.dataset.hw||"").replace(/"/g,"")+'"]');
+   if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.remove("poll-flash"); void el.offsetWidth; el.classList.add("poll-flash"); }
+  }
   else if(k==="msg"){ openThread(b.dataset.sid||"stu"); }
   else if(k==="wr"){ goTab("homeworkView"); try{ if(window.wrOpenRendus) window.wrOpenRendus(); }catch(x){ console.warn("rendus timeline:",x); } }
  }
@@ -22343,6 +22408,7 @@ pm.addEventListener("click",e=>{
 pm.addEventListener("input",e=>{
  if(!PM.poll) return;
  if(e.target.id==="pmPollQ"){ PM.poll.q=e.target.value; return; }
+ if(e.target.id==="pmPollReveal"){ PM.poll.revealAt=e.target.value; return; }
  const oi=e.target.closest&&e.target.closest("[data-poll-opt]");
  if(oi){ const o=PM.poll.opts.find(x=>x.id===oi.dataset.pollOpt); if(o) o.t=oi.value; }
 });
@@ -22350,6 +22416,12 @@ pm.addEventListener("change",e=>{
  if(!PM.poll) return;
  if(e.target.id==="pmPollMulti") PM.poll.multi=!!e.target.checked;
  if(e.target.id==="pmPollDur") PM.poll.dur=Number(e.target.value)||0;
+ if(e.target.id==="pmPollHide"){
+  PM.poll.hide=e.target.value;
+  if(PM.poll.hide==="date"&&!PM.poll.revealAt) PM.poll.revealAt=pollToLocalInput(new Date(Date.now()+864e5).toISOString());
+  drawPollComposer();
+ }
+ if(e.target.id==="pmPollReveal") PM.poll.revealAt=e.target.value;
 });
 /* Sondage affiché dans un post : voter / clôturer / rouvrir */
 $("homeView").addEventListener("click",e=>{
@@ -22365,10 +22437,23 @@ $("homeView").addEventListener("click",e=>{
  const p=(DATA.posts||[]).find(x=>x.id===act.dataset.id); if(!p||!p.poll) return;
  const kind=act.dataset.pollAct;
  if(kind==="vote"){ const box=act.closest(".poll"); pollVote(p.id,[...box.querySelectorAll(".poll-pick.sel")].map(b=>b.dataset.pollPick)); }
+ else if(kind==="publish"&&!isStu()){
+  p.poll.published=new Date().toISOString(); p.poll.tally=pollCompute(p);
+  saveData(); renderPosts(); toast("Résultats publiés : les élèves peuvent les voir.");
+ }
  else if(kind==="close"&&!isStu()){ p.poll.closed=true; saveData(); renderPosts(); toast("Sondage clôturé."); }
  else if(kind==="reopen"&&!isStu()){ p.poll.closed=false; p.poll.endsAt=""; p.poll.dur=0; saveData(); renderPosts(); toast("Sondage rouvert (sans limite de durée)."); }
 });
 $("pmOk").addEventListener("click",savePost);
+const POLL_PULLED=new Set();
+setInterval(()=>{
+ try{
+  if(!AUTH.role||!isStu()||isPrev()||document.visibilityState!=="visible") return;
+  let need=false;
+  (DATA.posts||[]).forEach(p=>{ const P=p&&p.poll; if(P&&P.hide==="date"&&!P.tally&&P.revealAt&&Date.now()>=Date.parse(P.revealAt)&&!POLL_PULLED.has(p.id)){ POLL_PULLED.add(p.id); need=true; } });
+  if(need&&typeof cloudPull==="function") Promise.resolve(cloudPull()).then(()=>{ try{ renderHome(); }catch(e){} }).catch(()=>{});
+ }catch(e){}
+},20000);
 
 /* Fenêtre « nouveau message » */
 const mm=$("msgModal");
@@ -23704,6 +23789,13 @@ body:not(.student-mode) #homeworkView .hw-subtabs ~ .card{ margin-top:0; border-
 <style id="patch-wr-v2">
 /* ── Devoirs rendus v2 : pastilles vertes, « Vu », « Tout télécharger », carte élève verte, confirmation ── */
 .tl-dot.wr{ --c:#16a34a }
+.tl-dot.poll{ --c:#16a34a }
+.poll-foot .poll-vote.pub{ margin-left:auto }
+.poll-pub{ margin-left:auto; font-weight:700; color:#15803d }
+.poll-lock{ font-weight:600 }
+@keyframes pollFlash{ 0%,100%{ box-shadow:0 0 0 0 rgba(22,163,74,0) } 25%,75%{ box-shadow:0 0 0 5px rgba(22,163,74,.55) } }
+.poll.poll-flash{ border-radius:12px; animation:pollFlash 1.6s ease-in-out 2 }
+.pm-poll-hint{ flex-basis:100%; font-size:12.5px; color:#475569; margin:-4px 0 0 }
 .wr-dot{ display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:#16a34a; color:#fff; font-size:12px; font-weight:700; line-height:1 }
 .wr-dot[hidden]{ display:none }
 .wr-dot-tab{ margin-left:8px; vertical-align:middle }
