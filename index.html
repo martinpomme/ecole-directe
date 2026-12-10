@@ -1286,6 +1286,8 @@ body.student-mode .prof-only-tab{display:none!important}
 .ap-card svg,.ap-card .ap-av{width:110px;height:110px;display:block;margin:0 auto 8px;object-fit:contain;pointer-events:none}
 .vs-st{flex:none;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
 .ap-card .ap-n{font-size:15px;line-height:1.35}
+.ap-card.ap-blur{filter:blur(5px);opacity:.6}
+.ap-card.ap-blur.ap-ro{pointer-events:none}
 .ap-prev{border:4px solid #0080d0}
 .ap-veil{position:absolute;inset:0;background:rgba(1,128,207,.55);color:#fff;font-weight:700;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:46px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
 .ap-veil-late{background:rgba(249,115,22,.62)}
@@ -1764,7 +1766,13 @@ body.student-mode #paramBtn{display:none!important}
 .home-col .card-header strong{font-size:16px}
 .home-empty{margin:28px 10px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
 body.student-mode #homeNewPost{display:none}
+.home-mtabs{display:none}
 @media(max-width:900px){
+ .home-mtabs{display:flex;width:100%;box-sizing:border-box;margin-bottom:10px}
+ .home-mtabs .subtab-btn{flex:1 1 0;padding:9px 6px;text-align:center}
+ #homeView[data-hm="tl"] #homeColPosts,#homeView[data-hm="tl"] #homeColChat,
+ #homeView[data-hm="posts"] #homeColTl,#homeView[data-hm="posts"] #homeColChat,
+ #homeView[data-hm="chat"] #homeColTl,#homeView[data-hm="chat"] #homeColPosts{display:none}
  .home-grid{grid-template-columns:1fr;height:auto;min-height:0}
  .home-col .card-body{max-height:75vh}
  .home-col.chat-col{height:76vh}
@@ -2658,6 +2666,9 @@ button.poll-opt.sel{ background:#dbeafe; border-color:#0080d0 }
 .poll-who{ margin-top:8px; font-size:13px; background:rgba(255,255,255,.55); border-radius:10px; padding:8px 10px }
 .poll-who summary{ cursor:pointer; font-weight:700 }
 .poll-who-row{ margin-top:6px; line-height:1.4 }
+.poll-vn{ border:0; background:none; padding:0; margin:0; font:inherit; color:inherit; cursor:pointer }
+.poll-vn:hover{ text-decoration:line-through; color:#b91c1c }
+.poll-vote.pub.off{ background:#64748b }
 </style>
 
 <style id="patch-mobile-modal">
@@ -2752,7 +2763,12 @@ img.ot-img,.post-body img.post-img{ cursor:default !important; pointer-events:no
  </div>
 </div>
 <div class="container">
-<section id="homeView" class="view active">
+<section id="homeView" class="view active" data-hm="tl">
+ <div class="subtabs home-mtabs" role="tablist" aria-label="Accueil">
+  <button type="button" class="subtab-btn active" data-hm-tab="tl" role="tab">Fil d’actu</button>
+  <button type="button" class="subtab-btn" data-hm-tab="posts" role="tab">Posts</button>
+  <button type="button" class="subtab-btn" data-hm-tab="chat" role="tab">Messages</button>
+ </div>
  <div class="home-grid">
   <div class="card home-col" id="homeColTl">
    <div class="card-header"><strong>Fil d’actualité</strong></div>
@@ -5855,7 +5871,7 @@ function buildCSVText(){
  DATA.classes.forEach(c=>{ if(!(c.id in CLS_BY_ID)) CLS_BY_ID[c.id]=c; });
  DATA.students.forEach(s=>{
   const cls=CLS_BY_ID[s.classId];
-  rows.push(["student",s.id,escapeCsv(s.first),escapeCsv(s.last),s.classId||"",escapeCsv(cls?.name||""),s.sex||""].join(";"));
+  rows.push(["student",s.id,escapeCsv(s.first),escapeCsv(s.last),s.classId||"",escapeCsv(cls?.name||""),s.sex||"",s.addedAt||""].join(";"));
  });
  grpForCsv().forEach(g=>rows.push(["group",g.id,escapeCsv(g.name),escapeCsv(JSON.stringify(g.memberIds||[])),Array.isArray(g.subjectsSel)?escapeCsv(JSON.stringify(g.subjectsSel)):""].join(";")));
  grpForCsv().forEach(g=>{
@@ -5953,7 +5969,7 @@ function importCSV(text){
   if(type==="lock") LOCKED_PERIODS[cols[1]]=cols[2]==="1";
   else if(type==="hwDone"){ const k=unescapeCsv(cols[1]||""), id=unescapeCsv(cols[2]||""); if(k&&id){ if(!DATA.hwDone) DATA.hwDone={}; (DATA.hwDone[k]||(DATA.hwDone[k]={}))[id]=1; } }
   else if(type==="subjectMaster"){const name=unescapeCsv(cols[4]||"");const coef=cols[5]?parseFloat(cols[5]):1;SUBJECT_REGISTRY.push({name,coef,color:cols[6]||""});}
-  else if(type==="student"){const id=cols[1],first=unescapeCsv(cols[2]||""),last=unescapeCsv(cols[3]||"");DATA.students.push({id,first,last,classId:cols[4]||"",sex:cols[6]||""});DATA.notes[id]=[];}
+  else if(type==="student"){const id=cols[1],first=unescapeCsv(cols[2]||""),last=unescapeCsv(cols[3]||"");DATA.students.push({id,first,last,classId:cols[4]||"",sex:cols[6]||"",addedAt:cols[7]||""});DATA.notes[id]=[];}
   else if(type==="class"){DATA.classes.push({id:cols[1],name:unescapeCsv(cols[2]||""),subjects:[],memberIds:[],evals:[]});}
   else if(type==="classSubject"){
    const cls=DATA.classes.find(c=>c.id===cols[1]);
@@ -6128,7 +6144,7 @@ document.getElementById("addStudentForm").addEventListener("submit",(e)=>{
  const loginErr=checkStudentLogin(login,null); if(loginErr){alert(loginErr);return;}
  const id=(first+'_'+last).toLowerCase().replace(/\s+/g,'_')+'_'+Math.random().toString(36).slice(2,6);
  ACCOUNTS[id]={login,pwd,hasPwd:true};
- DATA.students.push({id,first,last,classId,sex:(document.querySelector('input[name="newSex"]:checked')||{}).value||"M"});
+ DATA.students.push({id,first,last,classId,sex:(document.querySelector('input[name="newSex"]:checked')||{}).value||"M",addedAt:new Date().toISOString()});
  DATA.notes[id]=[];
  if(classId){const cls=classLike(classId);if(cls&&!cls.memberIds.includes(id)) cls.memberIds.push(id);}
  closeAddStudentModal(); renderStudentList(); saveData();
@@ -12839,7 +12855,7 @@ function loadData(){ /* les données viennent uniquement du serveur après conne
    sl.students.forEach(s=>{
     if(s.skip) return;
     let id; do{ id=(s.first+'_'+s.last).toLowerCase().replace(/\s+/g,'_')+'_'+Math.random().toString(36).slice(2,6); }while(DATA.students.some(x=>x.id===id));
-    DATA.students.push({id,first:s.first,last:s.last,classId:cls.id,sex:s.sex==="F"?"F":"M"});
+    DATA.students.push({id,first:s.first,last:s.last,classId:cls.id,sex:s.sex==="F"?"F":"M",addedAt:new Date().toISOString()});
     DATA.notes[id]=[];
     if(!cls.memberIds.includes(id)) cls.memberIds.push(id);
     if(s.noAccount) nNo++; else ACCOUNTS[id]={login:s.login,pwd:s.pwd,hasPwd:true};
@@ -20025,6 +20041,13 @@ function apEvFind(id){
  const x=vsSanSlots().find(y=>y.date===m[1]&&y.start===m[2]&&y.end===m[3]); return x?colleEv(x):null;
 }
 function apFind(ev){ return vsEns().appels.find(a=>a.eventId===ev.id&&a.date===ev.date); }
+/* élève arrivé après la date de cet appel : carte floutée, sauf si une absence / un retard lui est appliqué sur CET appel */
+function apBlur(s,date,absent,late){
+ if(!s||!s.addedAt||!date) return false;
+ const d=new Date(s.addedAt); if(isNaN(d)) return false;
+ if(date>=isoD(d)) return false;
+ return !(absent&&absent.has(s.id))&&!(late&&late[s.id]);
+}
 function apLoad(ev){ const r=apFind(ev); AP.evId=ev.id;
  AP.absent=new Set(r?r.absent:[]); AP.late=Object.assign({},r?r.late:{}); AP.sent=!!r; AP.mode=r?"idle":"call"; }
 function apPrevAbsent(ev){
@@ -20063,7 +20086,7 @@ function renderAppel(){
   if(multi&&!ev.colle) html+='<h3 class="ap-cls">'+escHtml(targetName(cid)||"")+'</h3>';
   html+='<div class="ap-grid">'+list.map(s=>{
    const f=sexOf(s)==="F", ab=AP.absent.has(s.id), la=AP.late[s.id];
-   return '<div class="ap-card'+(prev.has(s.id)?" ap-prev":"")+'" data-sid="'+s.id+'"'+(ev.colle&&ev.lv&&ev.lv[s.id]?' style="border-bottom:5px solid '+SAN[ev.lv[s.id]].c+'"':"")+'>'+avatarSvg(sexOf(s))
+   return '<div class="ap-card'+(prev.has(s.id)?" ap-prev":"")+(apBlur(s,ev.date,AP.absent,AP.late)?" ap-blur":"")+'" data-sid="'+s.id+'"'+(ev.colle&&ev.lv&&ev.lv[s.id]?' style="border-bottom:5px solid '+SAN[ev.lv[s.id]].c+'"':"")+'>'+avatarSvg(sexOf(s))
     +'<div class="ap-n"><b>'+escHtml(s.last)+'</b><br>'+escHtml(s.first)+'</div>'
     +(ab?'<div class="ap-veil">'+(f?"Absente":"Absent")+'</div>':la?'<div class="ap-veil ap-veil-late">Retard<small>'+hmF(la)+'</small></div>':"")+'</div>';
   }).join("")+'</div>';
@@ -20482,7 +20505,7 @@ function hApRender(){
   const list=(e.colle?DATA.students.filter(x=>(e.sids||[]).includes(x.id)):targetStudents(cid)).sort(cmpStu); if(!list.length) return;
   if(multi&&!e.colle) grid+='<h3 class="ap-cls">'+escHtml(targetName(cid)||"")+'</h3>';
   grid+='<div class="ap-grid ap-grid-s">'+list.map(s=>{ const f=sexOf(s)==="F", ab=HA.absent.has(s.id), la=HA.late[s.id];
-   return '<div class="ap-card'+(prev.has(s.id)?" ap-prev":"")+(view?" ap-ro":"")+'" data-sid="'+s.id+'">'+avatarSvg(sexOf(s))+'<div class="ap-n"><b>'+escHtml(s.last)+'</b><br>'+escHtml(s.first)+'</div>'
+   return '<div class="ap-card'+(prev.has(s.id)?" ap-prev":"")+(view?" ap-ro":"")+(apBlur(s,e.date,HA.absent,HA.late)?" ap-blur":"")+'" data-sid="'+s.id+'">'+avatarSvg(sexOf(s))+'<div class="ap-n"><b>'+escHtml(s.last)+'</b><br>'+escHtml(s.first)+'</div>'
     +(ab?'<div class="ap-veil">'+(f?"Absente":"Absent")+'</div>':la?'<div class="ap-veil ap-veil-late">Retard<small>'+hmF(la)+'</small></div>':"")+'</div>'; }).join("")+'</div>';
  });
  m.innerHTML='<div class="modal-card" style="width:900px"><div class="modal-header"><h3 style="margin:0">Appel — '+escHtml(e.subject)+' · '+escHtml(dShort(e.date))+' · '+hmF(e.start)+'</h3><button class="modal-close" type="button">×</button></div><div class="modal-body" style="max-height:78vh;overflow:auto">'
@@ -21503,8 +21526,16 @@ function pollVotes(p){
 function pollVoteCount(p){ return (p&&p.poll)?Object.keys(pollVotes(p)).length:0; }
 function pollLocalKey(p){ return "pollv:"+AUTH.studentId+":"+p.id; }
 function pollMine(p){
- const v=pollVotes(p)[AUTH.studentId]; if(v) return v;
- try{ const r=JSON.parse(localStorage.getItem(pollLocalKey(p))||"null"); if(r&&Array.isArray(r.o)&&r.o.length) return r; }catch(e){}
+ const k=pollLocalKey(p), v=pollVotes(p)[AUTH.studentId];
+ if(v){ try{ const r=JSON.parse(localStorage.getItem(k)||"null"); if(!r||!r.seen) localStorage.setItem(k,JSON.stringify({o:v.o,at:v.at,seen:1})); }catch(e){} return v; }
+ try{
+  const r=JSON.parse(localStorage.getItem(k)||"null");
+  if(r&&Array.isArray(r.o)&&r.o.length){
+   /* vote déjà vu sur le serveur puis disparu = supprimé par le professeur → on oublie la copie locale */
+   if(!r.seen&&Date.now()-(Date.parse(r.at)||0)<600000) return r;
+   localStorage.removeItem(k);
+  }
+ }catch(e){}
  return null;
 }
 function pollCompute(p){
@@ -21566,14 +21597,14 @@ function pollHtml(p){
  const st=pollStats(p), total=st.voters||0, mineSet=new Set(mine?mine.o:[]);
  let who="", tools="", note="";
  if(teacher){
-  const votes=pollVotes(p), by={}; Object.keys(votes).forEach(sid=>votes[sid].o.forEach(id=>(by[id]||(by[id]=[])).push(stuName(sid))));
+  const votes=pollVotes(p), by={}; Object.keys(votes).forEach(sid=>votes[sid].o.forEach(id=>(by[id]||(by[id]=[])).push({sid,n:stuName(sid)})));
   const none=pollAudience(p).filter(sid=>!votes[sid]&&stuById(sid)).map(stuName);
   who='<details class="poll-who"><summary>Qui a voté ?</summary>'
-   +opts.map(o=>'<div class="poll-who-row"><strong>'+esc(o.t)+'</strong> <span>'+((by[o.id]||[]).map(esc).join(", ")||"—")+'</span></div>').join("")
+   +opts.map(o=>'<div class="poll-who-row"><strong>'+esc(o.t)+'</strong> <span>'+((by[o.id]||[]).map(v=>'<button type="button" class="poll-vn" data-poll-act="delvote" data-id="'+esc(p.id)+'" data-sid="'+esc(v.sid)+'" title="Cliquer pour supprimer ce vote">'+esc(v.n)+'</button>').join(", ")||"—")+'</span></div>').join("")
    +'<div class="poll-who-row"><strong>Sans réponse ('+none.length+')</strong> <span>'+(none.map(esc).join(", ")||"—")+'</span></div></details>';
   tools='<button type="button" class="poll-tool" data-poll-act="'+(closed?"reopen":"close")+'" data-id="'+esc(p.id)+'">'+(closed?"Rouvrir le sondage":"Clôturer le sondage")+'</button>';
   if(hid==="manual"){
-   if(P.published) note=" · Résultats publiés aux élèves";
+   if(P.published){ note=" · Résultats publiés aux élèves"; tools+='<button type="button" class="poll-vote pub off" data-poll-act="unpublish" data-id="'+esc(p.id)+'">Masquer les résultats</button>'; }
    else{ note=" · Résultats masqués aux élèves"; tools+='<button type="button" class="poll-vote pub" data-poll-act="publish" data-id="'+esc(p.id)+'">Publier les résultats</button>'; }
   }else if(hid==="date"){
    note=open?" · Résultats visibles des élèves depuis le "+pollDateLabel(P.revealAt):" · Résultats masqués aux élèves jusqu’au "+pollDateLabel(P.revealAt);
@@ -22258,6 +22289,11 @@ function saveEditMsg(){
 })();
 
 /* ───────── Rendu global ───────── */
+function homeTab(t){
+ const hv=$("homeView"); if(!hv) return; hv.dataset.hm=t;
+ hv.querySelectorAll("[data-hm-tab]").forEach(b=>{ const on=b.dataset.hmTab===t; b.classList.toggle("active",on); b.setAttribute("aria-selected",on?"true":"false"); });
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("#homeView [data-hm-tab]"); if(b) homeTab(b.dataset.hmTab); });
 function renderHome(){
  if(!$("homeView")||!AUTH.role) return;
  try{
@@ -22319,13 +22355,14 @@ $("homeView").addEventListener("click",e=>{
   else if(k==="poll"){
    const key=b.dataset.test||"";
    if(key){ H.read.add(key); saveRead(); try{ renderTimeline(); }catch(x){} }
+   homeTab("posts");
    const el=document.querySelector('#homePosts .poll[data-id="'+String(b.dataset.hw||"").replace(/"/g,"")+'"]');
    if(el){ el.scrollIntoView({behavior:"smooth",block:"center"}); el.classList.remove("poll-flash"); void el.offsetWidth; el.classList.add("poll-flash"); }
   }
-  else if(k==="msg"){ openThread(b.dataset.sid||"stu"); }
+  else if(k==="msg"){ homeTab("chat"); openThread(b.dataset.sid||"stu"); }
   else if(k==="wr"){ goTab("homeworkView"); try{ if(window.wrOpenRendus) window.wrOpenRendus(); }catch(x){ console.warn("rendus timeline:",x); } }
  }
- else if(act==="thread") openThread(b.dataset.sid);
+ else if(act==="thread"){ homeTab("chat"); openThread(b.dataset.sid); }
  else if(act==="back"){ H.thread=null; H.reply=null; renderChat(); }
  else if(act==="replycancel") replyCancel();
  else if(act==="newmsg") openNewMsg();
@@ -22440,6 +22477,14 @@ $("homeView").addEventListener("click",e=>{
  else if(kind==="publish"&&!isStu()){
   p.poll.published=new Date().toISOString(); p.poll.tally=pollCompute(p);
   saveData(); renderPosts(); toast("Résultats publiés : les élèves peuvent les voir.");
+ }
+ else if(kind==="unpublish"&&!isStu()){
+  p.poll.published=""; saveData(); renderPosts(); toast("Résultats masqués aux élèves.");
+ }
+ else if(kind==="delvote"&&!isStu()){
+  const sid=act.dataset.sid, ids=new Set();
+  (DATA.messages||[]).forEach(m=>{ const v=pollParse(m); if(v&&v.p===p.id&&m.sid===sid) ids.add(m.id); });
+  if(ids.size){ dropMessages(ids); saveData(); renderPosts(); toast("Vote de "+stuName(sid)+" supprimé : il peut voter de nouveau."); }
  }
  else if(kind==="close"&&!isStu()){ p.poll.closed=true; saveData(); renderPosts(); toast("Sondage clôturé."); }
  else if(kind==="reopen"&&!isStu()){ p.poll.closed=false; p.poll.endsAt=""; p.poll.dur=0; saveData(); renderPosts(); toast("Sondage rouvert (sans limite de durée)."); }
